@@ -1,0 +1,5634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>诞生日 - 生日任务中心</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: 'ZCOOL KuaiLe', 'Patrick Hand', cursive; }
+    
+    body {
+      background-color: #FAF7F2;
+      background-image: 
+        radial-gradient(#E8E4DF 1px, transparent 1px),
+        radial-gradient(#E8E4DF 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      min-height: 100vh;
+    }
+
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: #FFE4E1;
+      border-radius: 14px;
+      border: 3px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 600;
+      color: #6B6B6B;
+      letter-spacing: 2px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFF8DC;
+      border: 3px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .logout-btn {
+      padding: 10px 24px;
+      background: #FFF;
+      border: 3px solid #6B6B6B;
+      border-radius: 12px;
+      color: #6B6B6B;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .logout-btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .welcome {
+      margin-bottom: 32px;
+    }
+
+    .welcome h1 {
+      font-size: 36px;
+      font-weight: 500;
+      color: #3D3D3D;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      font-size: 18px;
+      color: #8A8A8A;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: #FFF;
+      border-radius: 20px;
+      padding: 28px;
+      border: 3px solid #6B6B6B;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #3D3D3D;
+    }
+
+    .card-title-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #FFE4E1;
+      border: 2px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .calendar-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #6B6B6B;
+      background: #FFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .calendar-nav-btn:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .calendar-month {
+      font-size: 17px;
+      color: #6B6B6B;
+      font-weight: 500;
+      min-width: 100px;
+      text-align: center;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-weekday {
+      text-align: center;
+      font-size: 15px;
+      color: #8A8A8A;
+      padding: 8px 0;
+      font-weight: 500;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 16px;
+      color: #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      border: 2px solid transparent;
+    }
+
+    .calendar-day:hover {
+      background: #FFF8DC;
+      border-color: #6B6B6B;
+    }
+
+    .calendar-day.today {
+      background: #FFE4E1;
+      color: #6B6B6B;
+      font-weight: 600;
+      border-color: #6B6B6B;
+    }
+
+    .calendar-day.has-birthday {
+      background: #FFF8DC;
+      color: #6B6B6B;
+      font-weight: 500;
+      border-color: #6B6B6B;
+    }
+
+    .calendar-day .birthday-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FF6B6B;
+      position: absolute;
+      bottom: 6px;
+    }
+
+    .birthday-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .birthday-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: #FFF8DC;
+      border-radius: 14px;
+      border: 2px solid #6B6B6B;
+      transition: all 0.2s;
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.08);
+    }
+
+    .birthday-item:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.08);
+    }
+
+    .birthday-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFE4E1;
+      border: 2px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.1);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .birthday-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .birthday-avatar-upload {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px dashed #C9B1BD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #FAF8F5;
+      overflow: hidden;
+    }
+
+    .birthday-avatar-upload:hover {
+      border-color: #D4A5A5;
+      background: #FDF8F8;
+    }
+
+    .avatar-upload-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #9A9A9A;
+    }
+
+    .avatar-upload-preview span {
+      font-size: 12px;
+    }
+
+    .birthday-avatar-upload img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .birthday-info {
+      flex: 1;
+    }
+
+    .birthday-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #3D3D3D;
+      margin-bottom: 4px;
+    }
+
+    .birthday-date {
+      font-size: 13px;
+      color: #8A8A8A;
+    }
+
+    .birthday-date.today {
+      color: #FF6B6B;
+      font-weight: 500;
+    }
+
+    .birthday-date.upcoming {
+      color: #8B7355;
+    }
+
+    .tasks-section {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .task-card {
+      background: #FFF;
+      border-radius: 20px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #6B6B6B;
+      box-shadow: 5px 5px 0 rgba(107, 107, 107, 0.08);
+    }
+
+    .task-card:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.08);
+    }
+
+    .task-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #3D3D3D;
+      margin-bottom: 8px;
+    }
+
+    .task-subtitle {
+      font-size: 14px;
+      color: #8A8A8A;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .task-arrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #8A8A8A;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .task-card:hover .task-arrow {
+      color: #3D3D3D;
+      gap: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      color: #8A8A8A;
+      font-size: 15px;
+    }
+
+    .float-deco {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .deco-1 {
+      width: 300px;
+      height: 300px;
+      background: #D4A5A5;
+      top: -150px;
+      right: -150px;
+    }
+
+    .deco-2 {
+      width: 200px;
+      height: 200px;
+      background: #B8A9C9;
+      bottom: -100px;
+      left: -100px;
+    }
+
+    .deco-3 {
+      width: 150px;
+      height: 150px;
+      background: #C9B1BD;
+      top: 50%;
+      right: 10%;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      .tasks-grid {
+        grid-template-columns: 1fr;
+      }
+      .right-column {
+        flex-direction: row;
+      }
+      .right-column .card {
+        flex: 1;
+      }
+    }
+
+    .gift-question-page {
+      padding: 40px 20px 120px;
+    }
+
+    .question-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .question-title {
+      font-size: 32px;
+      font-weight: 300;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .question-subtitle {
+      font-size: 16px;
+      color: #9A9A9A;
+    }
+
+    .question-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 48px;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E8E4E1;
+      transition: all 0.3s;
+    }
+
+    .progress-dot.active {
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      transform: scale(1.2);
+    }
+
+    .question-section {
+      max-width: 500px;
+      margin: 0 auto;
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .tag-item {
+      padding: 12px 20px;
+      border-radius: 24px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      color: #6B6B6B;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .tag-item:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .tag-item.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+      color: #9B8BB4;
+      font-weight: 500;
+    }
+
+    .tag-hint {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #9A9A9A;
+    }
+
+    .relationship-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .relationship-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .relationship-card:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .relationship-card.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+    }
+
+    .relationship-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .relationship-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #5D5D5D;
+    }
+
+    .budget-slider {
+      margin-top: 24px;
+    }
+
+    .question-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .answer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .answer-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .answer-card:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .answer-card.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+    }
+
+    .answer-option {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #E8E4E1;
+      color: #9A9A9A;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .answer-card.selected .answer-option {
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+    }
+
+    .answer-content {
+      flex: 1;
+    }
+
+    .answer-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 4px;
+    }
+
+    .answer-desc {
+      font-size: 13px;
+      color: #9A9A9A;
+      line-height: 1.5;
+    }
+
+    .budget-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .budget-option {
+      padding: 12px 24px;
+      border-radius: 20px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 15px;
+      color: #5D5D5D;
+    }
+
+    .budget-option:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .budget-option.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+      color: #D4A5A5;
+      font-weight: 600;
+    }
+
+    .budget-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #9A9A9A;
+    }
+
+    .budget-range {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #E8E4E1;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .budget-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(212, 165, 165, 0.4);
+      transition: transform 0.3s;
+    }
+
+    .budget-range::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .budget-value {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 24px;
+      font-weight: 600;
+      color: #5D5D5D;
+    }
+
+    .budget-value span {
+      color: #D4A5A5;
+    }
+
+    .status-input {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #E8E4E1;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #5D5D5D;
+      background: #FAFAFA;
+      resize: none;
+      transition: all 0.3s;
+      outline: none;
+      min-height: 100px;
+    }
+
+    .status-input:focus {
+      border-color: #C9B1BD;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(201, 177, 189, 0.15);
+    }
+
+    .status-input::placeholder {
+      color: #B0B0B0;
+    }
+
+    .question-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-next {
+      padding: 16px 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #9A9A9A;
+      text-decoration: none;
+      margin-bottom: 32px;
+      transition: color 0.3s;
+    }
+
+    .back-link:hover {
+      color: #B8A9C9;
+    }
+
+    .loading-page {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .page.active.loading-page {
+      display: flex;
+    }
+
+    .loading-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FDF8F8 0%, #F8F7FC 100%);
+      border: 3px solid #E8E4E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 32px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .loading-title {
+      font-size: 24px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+    }
+
+    .loading-subtitle {
+      font-size: 14px;
+      color: #9A9A9A;
+      margin-bottom: 32px;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .loading-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #C9B1BD;
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+
+    .loading-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .loading-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 48px;
+      text-align: left;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #9A9A9A;
+      transition: all 0.3s;
+    }
+
+    .loading-step.active {
+      color: #B8A9C9;
+    }
+
+    .loading-step .step-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #E8E4E1;
+      transition: all 0.3s;
+    }
+
+    .loading-step.active .step-dot {
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+    }
+
+    .gift-result-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .result-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+    }
+
+    .result-subtitle {
+      font-size: 15px;
+      color: #9A9A9A;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 900px;
+      margin: 0 auto;
+      margin-bottom: 48px;
+    }
+
+    .gift-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(93, 93, 93, 0.06);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(93, 93, 93, 0.1);
+    }
+
+    .gift-image {
+      height: 180px;
+      background: linear-gradient(135deg, #FDF8F8, #F8F7FC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+
+    .gift-info {
+      padding: 20px;
+    }
+
+    .gift-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .gift-reason {
+      font-size: 13px;
+      color: #9A9A9A;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .gift-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gift-tag {
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: #F5F0ED;
+      color: #9B8BB4;
+      font-size: 12px;
+    }
+
+    .result-footer {
+      text-align: center;
+      padding-bottom: 40px;
+    }
+
+    .btn-continue {
+      padding: 16px 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-continue:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .gift-detail-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .detail-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #9A9A9A;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .detail-back-btn:hover {
+      color: #B8A9C9;
+    }
+
+    .detail-main {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .detail-image-section {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(93, 93, 93, 0.06);
+    }
+
+    .detail-image {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .detail-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .detail-price {
+      font-size: 18px;
+      color: #D4A5A5;
+      font-weight: 600;
+    }
+
+    .detail-tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .detail-tag {
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: #F5F0ED;
+      color: #9B8BB4;
+      font-size: 13px;
+    }
+
+    .detail-section {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(93, 93, 93, 0.06);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 16px;
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .reason-content {
+      font-size: 15px;
+      color: #6B6B6B;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: #FAF8F5;
+      border-radius: 12px;
+    }
+
+    .scene-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #E8E0F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .scene-info {
+      flex: 1;
+    }
+
+    .scene-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 4px;
+    }
+
+    .scene-desc {
+      font-size: 13px;
+      color: #9A9A9A;
+      line-height: 1.5;
+    }
+
+    .buy-section {
+      margin-bottom: 48px;
+    }
+
+    .buy-tips {
+      background: #FFF8F0;
+      border-left: 4px solid #D4A5A5;
+      padding: 16px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 16px;
+    }
+
+    .buy-tips p {
+      font-size: 14px;
+      color: #6B6B6B;
+      line-height: 1.6;
+    }
+
+    .btn-add-birthday {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border: 1.5px solid #D4A5A5;
+      color: #D4A5A5;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-add-birthday:hover {
+      background: #D4A5A5;
+      color: white;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: #FFF;
+      border-radius: 24px;
+      padding: 32px;
+      width: 90%;
+      max-width: 420px;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      border: 3px solid #6B6B6B;
+      box-shadow: 8px 8px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #3D3D3D;
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #FFF8DC;
+      border: 2px solid #6B6B6B;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6B6B6B;
+      transition: all 0.2s;
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .modal-close:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-label {
+      font-size: 17px;
+      font-weight: 500;
+      color: #3D3D3D;
+    }
+
+    .modal-input {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid #6B6B6B;
+      font-size: 17px;
+      color: #3D3D3D;
+      transition: all 0.2s;
+      outline: none;
+      background: #FAF7F2;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .modal-input:focus {
+      border-color: #FF6B6B;
+      background: #FFF;
+    }
+
+    .modal-input::placeholder {
+      color: #8A8A8A;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid #6B6B6B;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'ZCOOL KuaiLe', cursive;
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .modal-btn-primary {
+      background: #FFE4E1;
+      color: #6B6B6B;
+    }
+
+    .modal-btn-primary:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .modal-btn-outline {
+      background: #FFF;
+      color: #6B6B6B;
+    }
+
+    .modal-btn-outline:hover {
+      background: #FFF8DC;
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .avatar-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .avatar-option {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.3s;
+    }
+
+    .avatar-option:hover {
+      border-color: #C9B1BD;
+    }
+
+    .avatar-option.selected {
+      border-color: #D4A5A5;
+      background: #FDF8F8;
+    }
+
+    .birthday-detail-modal {
+      text-align: center;
+    }
+
+    .birthday-detail-content {
+      padding: 20px 0;
+    }
+
+    .birthday-detail-avatar {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .birthday-detail-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .birthday-detail-date {
+      font-size: 16px;
+      color: #9A9A9A;
+      margin-bottom: 16px;
+    }
+
+    .birthday-detail-countdown {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-radius: 20px;
+      font-size: 15px;
+      color: #D4A5A5;
+      font-weight: 500;
+    }
+
+    .birthday-detail-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .birthday-detail-actions .modal-btn {
+      flex: 1;
+    }
+
+    .modal-btn-outline {
+      background: white;
+      border: 1.5px solid #D4A5A5;
+      color: #D4A5A5;
+    }
+
+    .modal-btn-outline:hover {
+      background: #FDF8F8;
+    }
+
+    .calendar-day.has-birthday {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .calendar-day.has-birthday:hover {
+      background: #FDF8F8;
+    }
+
+    .calendar-day.has-birthday .birthday-dot {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D4A5A5;
+    }
+
+    .buy-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .buy-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: #FAF8F5;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .buy-link:hover {
+      background: #F5F0ED;
+    }
+
+    .buy-link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .buy-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .buy-platform {
+      font-size: 15px;
+      font-weight: 500;
+      color: #5D5D5D;
+    }
+
+    .buy-arrow {
+      color: #9A9A9A;
+      transition: all 0.3s;
+    }
+
+    .buy-link:hover .buy-arrow {
+      color: #B8A9C9;
+      transform: translateX(4px);
+    }
+
+    .detail-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      gap: 16px;
+    }
+
+    .btn-add-plan {
+      flex: 1;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-add-plan:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .btn-add-favorite {
+      padding: 16px 24px;
+      border-radius: 16px;
+      background: #F5F0ED;
+      color: #9B8BB4;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-add-favorite:hover {
+      background: #E8E0F0;
+    }
+
+    .route-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .route-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .route-title {
+      font-size: 32px;
+      font-weight: 300;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
+    }
+
+    .route-subtitle {
+      font-size: 16px;
+      color: #9A9A9A;
+    }
+
+    .route-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 48px;
+    }
+
+    .route-section {
+      max-width: 600px;
+      margin: 0 auto;
+      margin-bottom: 32px;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+    }
+
+    .label-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #E8E4E1;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #5D5D5D;
+      background: #FAFAFA;
+      transition: all 0.3s;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .input-field:focus {
+      border-color: #C9B1BD;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(201, 177, 189, 0.15);
+    }
+
+    .input-field::placeholder {
+      color: #B0B0B0;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .style-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .style-card:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .style-card.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+    }
+
+    .style-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .style-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 4px;
+    }
+
+    .style-desc {
+      font-size: 12px;
+      color: #9A9A9A;
+    }
+
+    .route-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-design {
+      padding: 16px 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-design:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .btn-design:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .timeline-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .timeline-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .timeline-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+    }
+
+    .timeline-info {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 14px;
+      color: #9A9A9A;
+    }
+
+    .timeline-info span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-section {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .timeline-card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(93, 93, 93, 0.06);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .timeline-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(93, 93, 93, 0.1);
+    }
+
+    .timeline-card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .timeline-time {
+      font-size: 13px;
+      color: #9A9A9A;
+      background: #F5F0ED;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .timeline-icon {
+      font-size: 32px;
+    }
+
+    .timeline-content {
+      flex: 1;
+    }
+
+    .timeline-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 4px;
+    }
+
+    .timeline-desc {
+      font-size: 14px;
+      color: #9A9A9A;
+    }
+
+    .timeline-expand {
+      color: #C9B1BD;
+      transition: all 0.3s;
+    }
+
+    .timeline-card.expanded .timeline-expand {
+      transform: rotate(180deg);
+    }
+
+    .timeline-details {
+      display: none;
+      padding-top: 16px;
+      border-top: 1px solid #F0EBE8;
+      margin-top: 16px;
+    }
+
+    .timeline-card.expanded .timeline-details {
+      display: block;
+    }
+
+    .detail-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .detail-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-size: 13px;
+      color: #9A9A9A;
+      min-width: 70px;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      color: #6B6B6B;
+      flex: 1;
+    }
+
+    .timeline-footer {
+      text-align: center;
+      padding: 32px 0;
+    }
+
+    .btn-save-route {
+      padding: 16px 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-save-route:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .memory-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .memory-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .memory-title {
+      font-size: 36px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .memory-subtitle {
+      font-size: 16px;
+      color: #9A9A9A;
+    }
+
+    .memory-actions {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    .btn-create-story {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .btn-create-story:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .memory-waterfall {
+      column-count: 3;
+      column-gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .memory-card {
+      break-inside: avoid;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 3px solid #6B6B6B;
+      box-shadow: 5px 5px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .memory-card:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .memory-thumbnail {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #FDF8F8, #F8F7FC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+
+    .memory-thumbnail::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40%;
+      background: linear-gradient(to top, rgba(0,0,0,0.3), transparent);
+    }
+
+    .memory-info {
+      padding: 16px;
+      position: relative;
+    }
+
+    .memory-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 4px;
+    }
+
+    .memory-date {
+      font-size: 14px;
+      color: #9A9A9A;
+    }
+
+    .memory-empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9A9A9A;
+    }
+
+    .memory-empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .memory-empty-text {
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .memory-waterfall {
+        column-count: 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .memory-waterfall {
+        column-count: 1;
+      }
+    }
+
+    .event-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .event-header {
+      margin-bottom: 32px;
+    }
+
+    .event-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .event-date {
+      font-size: 14px;
+      color: #9A9A9A;
+    }
+
+    .event-content {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .event-section {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(93, 93, 93, 0.06);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 20px;
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .photo-upload-area {
+      border: 2px dashed #E8E4E1;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #FAFAFA;
+    }
+
+    .photo-upload-area:hover {
+      border-color: #C9B1BD;
+      background: #FDF8F8;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .upload-text {
+      font-size: 15px;
+      color: #6B6B6B;
+      margin-bottom: 8px;
+    }
+
+    .upload-hint {
+      font-size: 13px;
+      color: #9A9A9A;
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .photo-item {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-placeholder {
+      font-size: 24px;
+    }
+
+    .photo-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .blessing-textarea {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #E8E4E1;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #5D5D5D;
+      background: #FAFAFA;
+      resize: none;
+      min-height: 120px;
+      transition: all 0.3s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .blessing-textarea:focus {
+      border-color: #C9B1BD;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(201, 177, 189, 0.15);
+    }
+
+    .blessing-textarea::placeholder {
+      color: #B0B0B0;
+    }
+
+    .btn-polish {
+      padding: 12px 24px;
+      border-radius: 12px;
+      background: #F5F0ED;
+      color: #9B8BB4;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 12px;
+    }
+
+    .btn-polish:hover {
+      background: #E8E0F0;
+    }
+
+    .styles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .style-option {
+      padding: 24px;
+      border-radius: 16px;
+      background: #FAF8F5;
+      border: 2px solid #E8E4E1;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .style-option:hover {
+      border-color: #C9B1BD;
+      background: #F5F0ED;
+    }
+
+    .style-option.selected {
+      background: linear-gradient(135deg, #FDF8F8, #FFF5F5);
+      border-color: #D4A5A5;
+    }
+
+    .style-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      background: #E8E4E1;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .style-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #5D5D5D;
+    }
+
+    .memory-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-generate {
+      padding: 16px 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .story-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .story-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .story-title {
+      font-size: 32px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .story-subtitle {
+      font-size: 16px;
+      color: #9A9A9A;
+    }
+
+    .story-form {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .story-section {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      border: 3px solid #6B6B6B;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .story-section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .story-input-group {
+      margin-bottom: 20px;
+    }
+
+    .story-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .story-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 3px solid #6B6B6B;
+      border-radius: 12px;
+      font-size: 17px;
+      color: #5D5D5D;
+      background: #FAF7F2;
+      transition: all 0.2s;
+      outline: none;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .story-input:focus {
+      border-color: #D4A5A5;
+      background: white;
+    }
+
+    .story-input::placeholder {
+      color: #B0B0B0;
+    }
+
+    .story-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-story-next {
+      padding: 16px 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .btn-story-next:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .btn-story-next:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .memory-add-page {
+      padding: 40px 20px 140px;
+      min-height: 100vh;
+    }
+
+    .memory-add-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .memory-add-title {
+      font-size: 32px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .memory-add-subtitle {
+      font-size: 16px;
+      color: #9A9A9A;
+    }
+
+    .memory-add-main {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .memory-add-section {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      border: 3px solid #6B6B6B;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .memory-add-section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .memory-add-section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: #FFF8DC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .photo-upload-box {
+      border: 3px dashed #6B6B6B;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #FAF7F2;
+      position: relative;
+    }
+
+    .photo-upload-box:hover {
+      border-color: #D4A5A5;
+      background: #FDF8F8;
+    }
+
+    .photo-upload-box.has-photo {
+      border-style: solid;
+      padding: 20px;
+    }
+
+    .photo-upload-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .photo-upload-text {
+      font-size: 16px;
+      color: #6B6B6B;
+      margin-bottom: 8px;
+    }
+
+    .photo-upload-hint {
+      font-size: 13px;
+      color: #9A9A9A;
+    }
+
+    .uploaded-photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FDF8F8, #F8F7FC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+
+    .photo-remove {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .memory-textarea {
+      width: 100%;
+      padding: 16px;
+      border: 3px solid #6B6B6B;
+      border-radius: 12px;
+      font-size: 17px;
+      color: #5D5D5D;
+      background: #FAF7F2;
+      resize: none;
+      min-height: 120px;
+      transition: all 0.2s;
+      outline: none;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .memory-textarea:focus {
+      border-color: #D4A5A5;
+      background: white;
+    }
+
+    .memory-textarea::placeholder {
+      color: #B0B0B0;
+    }
+
+    .btn-save-memory {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background: #FFF8DC;
+      color: #6B6B6B;
+      font-size: 16px;
+      font-weight: 600;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .btn-save-memory:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .memories-list {
+      margin-top: 20px;
+    }
+
+    .memory-item-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 3px solid #6B6B6B;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.1);
+      display: flex;
+      gap: 16px;
+      position: relative;
+    }
+
+    .memory-item-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .memory-item-photo {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      background: #F5F0ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .memory-item-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .memory-item-text {
+      font-size: 15px;
+      color: #5D5D5D;
+      line-height: 1.5;
+    }
+
+    .memory-item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .memory-item-edit, .memory-item-delete {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid #6B6B6B;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .memory-item-edit {
+      background: #FFF8DC;
+      color: #6B6B6B;
+    }
+
+    .memory-item-delete {
+      background: #FFE4E1;
+      color: #6B6B6B;
+    }
+
+    .memory-item-edit:hover, .memory-item-delete:hover {
+      transform: translate(1px, 1px);
+    }
+
+    .memory-add-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .btn-generate-wall {
+      padding: 16px 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .btn-generate-wall:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .btn-generate-wall:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .memory-style-page {
+      padding: 40px 20px 120px;
+      min-height: 100vh;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .memory-style-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .memory-style-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .memory-style-subtitle {
+      font-size: 14px;
+      color: #9A9A9A;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .style-card {
+      background: white;
+      border-radius: 20px;
+      border: 3px solid #6B6B6B;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .style-card:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .style-card.selected {
+      border-color: #D4A5A5;
+      background: #FFF8F6;
+    }
+
+    .style-card-locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .style-card-locked:hover {
+      transform: none;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .style-preview {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 2px solid #E8E4E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      background: #FAF7F2;
+    }
+
+    .style-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 6px;
+    }
+
+    .style-desc {
+      font-size: 13px;
+      color: #9A9A9A;
+      line-height: 1.5;
+    }
+
+    .style-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 -4px 20px rgba(93, 93, 93, 0.06);
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .wall-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FAF7F2 0%, #F5F0ED 100%);
+    }
+
+    .wall-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .wall-title {
+      font-size: 32px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .wall-subtitle {
+      font-size: 15px;
+      color: #9A9A9A;
+    }
+
+    .felt-wall {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #B89B76;
+      border-radius: 24px;
+      padding: 50px;
+      min-height: 700px;
+      position: relative;
+      box-shadow: 
+        0 25px 80px rgba(93, 93, 93, 0.2),
+        0 10px 30px rgba(93, 93, 93, 0.1),
+        inset 0 1px 0 rgba(255,255,255,0.15),
+        inset 0 -1px 0 rgba(0,0,0,0.1);
+      background-image: 
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 0%, transparent 40%),
+        radial-gradient(circle at 70% 70%, rgba(0,0,0,0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 60%);
+    }
+
+    .felt-wall::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.03) 2px,
+          rgba(255,255,255,0.03) 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.03) 2px,
+          rgba(255,255,255,0.03) 4px
+        ),
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,0.15) 0%, transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(0,0,0,0.1) 0%, transparent 30%);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .felt-wall::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .wall-item {
+      position: absolute;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 6px 6px 16px rgba(0,0,0,0.18);
+      transform-origin: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 220px;
+    }
+
+    .wall-item:hover {
+      transform: scale(1.08) !important;
+      z-index: 100;
+    }
+
+    .wall-item-photo {
+      width: 180px;
+      height: 135px;
+      background: linear-gradient(135deg, #FDF8F8, #F8F7FC);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 12px;
+      border: 2px solid #E8E4DF;
+    }
+
+    .wall-item-text {
+      font-size: 16px;
+      color: #5D5D5D;
+      line-height: 1.5;
+      max-width: 180px;
+      text-align: center;
+    }
+
+    .wall-pin {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .wall-pin.red { background: #E74C3C; }
+    .wall-pin.blue { background: #3498DB; }
+    .wall-pin.yellow { background: #F1C40F; }
+    .wall-pin.green { background: #2ECC71; }
+    .wall-pin.pink { background: #E91E63; }
+
+    .wall-note {
+      position: absolute;
+      background: #FFF8DC;
+      border: 2px solid #E6D5B8;
+      padding: 16px;
+      box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+      transform: rotate(-3deg);
+    }
+
+    .wall-note-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #5D5D5D;
+      margin-bottom: 8px;
+    }
+
+    .wall-note-date {
+      font-size: 13px;
+      color: #9A9A9A;
+    }
+
+    .wall-decor {
+      position: absolute;
+      font-size: 32px;
+      opacity: 0.6;
+    }
+
+    .wall-actions {
+      text-align: center;
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .btn-wall-back {
+      padding: 14px 32px;
+      border-radius: 12px;
+      background: white;
+      color: #6B6B6B;
+      font-size: 15px;
+      font-weight: 500;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.1);
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .btn-wall-back:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .result-page {
+      padding: 40px 20px;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    .result-header {
+      margin-bottom: 32px;
+    }
+
+    .result-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #5D5D5D;
+      margin-bottom: 12px;
+    }
+
+    .result-subtitle {
+      font-size: 15px;
+      color: #9A9A9A;
+    }
+
+    .memory-poster {
+      max-width: 400px;
+      margin: 0 auto 32px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(93, 93, 93, 0.15);
+    }
+
+    .poster-image {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, #FDF8F8, #F8F7FC);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .poster-photos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 280px;
+      margin-bottom: 20px;
+    }
+
+    .poster-photo {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: #E8E4E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .poster-text {
+      text-align: center;
+    }
+
+    .poster-birthday {
+      font-size: 24px;
+      font-weight: 600;
+      color: #D4A5A5;
+      margin-bottom: 8px;
+    }
+
+    .poster-blessing {
+      font-size: 14px;
+      color: #6B6B6B;
+      line-height: 1.6;
+    }
+
+    .poster-meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #9A9A9A;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .action-btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #D4A5A5, #C9B1BD);
+      color: white;
+      box-shadow: 0 4px 15px rgba(212, 165, 165, 0.3);
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(212, 165, 165, 0.4);
+    }
+
+    .btn-share {
+      background: #F5F0ED;
+      color: #9B8BB4;
+    }
+
+    .btn-share:hover {
+      background: #E8E0F0;
+    }
+
+    .btn-memory-wall {
+      padding: 14px 48px;
+      border-radius: 12px;
+      background: white;
+      color: #D4A5A5;
+      font-size: 15px;
+      font-weight: 500;
+      border: 2px solid #D4A5A5;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-memory-wall:hover {
+      background: #FFF5F5;
+    }
+  </style>
+</head>
+<body>
+  <div class="float-deco deco-1"></div>
+  <div class="float-deco deco-2"></div>
+  <div class="float-deco deco-3"></div>
+
+  <div id="homePage" class="page active">
+    <div class="container">
+      <div class="header">
+        <div class="logo">
+          <div class="logo-icon">🎂</div>
+          <span class="logo-text">诞生日</span>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar">👤</div>
+          <button class="logout-btn" onclick="logout()">退出</button>
+        </div>
+      </div>
+
+      <div class="welcome">
+        <h1>Hi, 朋友 <span style="color: #D4A5A5;">🎉</span></h1>
+        <p>今天是重要的一天，开始规划生日吧~</p>
+      </div>
+
+      <div class="dashboard">
+        <div class="left-column">
+          <div class="card" style="padding: 32px;">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-title-icon" style="background: #FDF8F8;">📅</div>
+                生日日历
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="calendar-nav">
+                  <button class="calendar-nav-btn" onclick="changeMonth(-1)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="2">
+                      <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                  </button>
+                  <span class="calendar-month" id="calendarMonth">2025年6月</span>
+                  <button class="calendar-nav-btn" onclick="changeMonth(1)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="2">
+                      <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" style="gap: 12px;"></div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+              <button class="btn-add-birthday" onclick="openAddBirthdayModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                添加生日
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-title-icon" style="background: #FDF8F8;">🎈</div>
+                今日谁生日
+              </div>
+            </div>
+            <div class="birthday-list" id="todayBirthdays">
+              <div class="empty-state">今天没有生日</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-title-icon" style="background: #F8F7FC;">⏰</div>
+                即将生日提醒
+              </div>
+            </div>
+            <div class="birthday-list" id="upcomingBirthdays">
+              <div class="birthday-item">
+                <div class="birthday-avatar">👩</div>
+                <div class="birthday-info">
+                  <div class="birthday-name">小美</div>
+                  <div class="birthday-date upcoming">3天后生日</div>
+                </div>
+              </div>
+              <div class="birthday-item">
+                <div class="birthday-avatar">👨</div>
+                <div class="birthday-info">
+                  <div class="birthday-name">阿杰</div>
+                  <div class="birthday-date upcoming">5天后生日</div>
+                </div>
+              </div>
+              <div class="birthday-item">
+                <div class="birthday-avatar">👧</div>
+                <div class="birthday-info">
+                  <div class="birthday-name">小雨</div>
+                  <div class="birthday-date upcoming">7天后生日</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tasks-section">
+          <div class="card-header" style="margin-bottom: 20px;">
+            <div class="card-title">
+              <div class="card-title-icon" style="background: #FCF8FA;">✨</div>
+              生日任务中心
+            </div>
+          </div>
+          <div class="tasks-grid">
+            <div class="task-card gift" onclick="showPage('giftPage')">
+              <div class="task-title">智选礼物</div>
+              <div class="task-subtitle">输入TA的信息，AI帮你分析适合的礼物</div>
+              <div class="task-arrow">
+                开始探索
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="task-card route" onclick="showPage('routePage')">
+              <div class="task-title">生日漫游</div>
+              <div class="task-subtitle">AI为你设计一整天的生日安排</div>
+              <div class="task-arrow">
+                开始规划
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="task-card memory" onclick="showPage('memoryPage')">
+              <div class="task-title">时光留影</div>
+              <div class="task-subtitle">上传照片，生成精美纪念相册</div>
+              <div class="task-arrow">
+                制作纪念
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="giftResultPage" class="page gift-result-page">
+    <a href="#" class="back-link" onclick="showPage('giftPage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>重新填写</span>
+    </a>
+
+    <div class="result-header">
+      <h1 class="result-title">为TA找到的3个生日惊喜</h1>
+      <p class="result-subtitle">根据TA的性格和预算，AI为你推荐了以下礼物</p>
+    </div>
+
+    <div class="gifts-grid" id="giftsGrid">
+    </div>
+  </div>
+
+  <div id="giftDetailPage" class="page gift-detail-page">
+    <div class="detail-header">
+      <a href="#" class="detail-back-btn" onclick="showPage('giftResultPage'); return false;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>返回</span>
+      </a>
+    </div>
+
+    <div class="detail-main">
+      <div class="detail-image-section">
+        <div class="detail-image" id="detailIcon">📚</div>
+        <div class="detail-name" id="detailName">文艺精装书籍</div>
+        <div class="detail-price" id="detailPrice">¥158</div>
+        <div class="detail-tags" id="detailTags">
+          <span class="detail-tag">文艺</span>
+          <span class="detail-tag">创意</span>
+          <span class="detail-tag">阅读</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h2 class="section-title">
+          <span class="section-icon">💡</span>
+          推荐理由
+        </h2>
+        <div class="reason-content" id="detailReason">
+          根据TA富有创意的性格，一本精美的插画书籍能够激发TA的灵感，带来美好的阅读体验。
+          这本书不仅是阅读材料，更是一件艺术品，可以作为装饰摆放在书架上，增添生活美感。
+          选择带有精美插画的版本，更能吸引TA的注意力，让阅读成为一种视觉享受。
+        </div>
+      </div>
+
+      <div class="detail-section buy-section">
+        <h2 class="section-title">
+          <span class="section-icon">🛒</span>
+          购买建议
+        </h2>
+        <div class="buy-tips">
+          <p>建议选择精装版本，质感更好，更适合作为礼物。可以提前在书中夹一张手写祝福卡片，增加心意。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="routePage" class="page gift-question-page">
+    <a href="#" class="back-link" onclick="showPage('homePage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回生日日历</span>
+    </a>
+
+    <div class="question-header">
+      <h1 class="question-title">生日漫游</h1>
+      <p class="question-subtitle">回答几个问题，AI为你推荐最适合的生日活动</p>
+    </div>
+
+    <div class="question-progress">
+      <div class="progress-dot active" id="rq1-dot"></div>
+      <div class="progress-dot" id="rq2-dot"></div>
+      <div class="progress-dot" id="rq3-dot"></div>
+      <div class="progress-dot" id="rq4-dot"></div>
+      <div class="progress-dot" id="rq5-dot"></div>
+      <div class="progress-dot" id="rq6-dot"></div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q1</span>
+        <span>寿星平时是什么样的人？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectRouteAnswer('rq1', 'atmosphere')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">气氛担当</div>
+            <div class="answer-desc">人群中永远最活跃，啥都能玩起来，怕无聊</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq1', 'artistic')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">文艺青年</div>
+            <div class="answer-desc">喜欢安静、有美感、能发朋友圈的事</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq1', 'curious')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">好奇宝宝</div>
+            <div class="answer-desc">什么都想试试，喜欢新奇小众的体验</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq1', 'relaxed')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">佛系躺平</div>
+            <div class="answer-desc">平时太累了，生日只想放松、疗愈、什么都不想</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq1', 'hardcore')">
+          <div class="answer-option">E</div>
+          <div class="answer-content">
+            <div class="answer-title">硬核玩家</div>
+            <div class="answer-desc">喜欢挑战、竞技、刺激感的东西</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q2</span>
+        <span>这次生日和谁一起过？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectRouteAnswer('rq2', 'couple')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">二人独处</div>
+            <div class="answer-desc">就我和寿星两个人</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq2', 'friends')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">三五好友</div>
+            <div class="answer-desc">3-6人小团体</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq2', 'party')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">小型派对</div>
+            <div class="answer-desc">7-15人</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q3</span>
+        <span>计划用多长时间庆祝？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectRouteAnswer('rq3', 'short')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">2-3小时</div>
+            <div class="answer-desc">吃顿饭/做个活动</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq3', 'halfday')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">半天</div>
+            <div class="answer-desc">4-6小时</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq3', 'fullday')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">一整天</div>
+            <div class="answer-desc">8小时以上</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectRouteAnswer('rq3', 'weekend')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">周末两天</div>
+            <div class="answer-desc">过夜/短途</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q4</span>
+        <span>总预算大概是多少？</span>
+      </h2>
+      <div class="budget-options">
+        <div class="budget-option" onclick="selectRouteBudget('low')">300元以内</div>
+        <div class="budget-option" onclick="selectRouteBudget('mid')">300-1000元</div>
+        <div class="budget-option" onclick="selectRouteBudget('high')">1000-3000元</div>
+        <div class="budget-option" onclick="selectRouteBudget('luxury')">3000元以上</div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q5</span>
+        <span>你希望这次生日的"关键词"是？（多选，最多选2个）</span>
+      </h2>
+      <div class="tag-grid" id="keywordTags">
+        <div class="tag-item" onclick="toggleKeyword('lively')">热闹嗨翻</div>
+        <div class="tag-item" onclick="toggleKeyword('photogenic')">出片高颜值</div>
+        <div class="tag-item" onclick="toggleKeyword('heartfelt')">深度走心</div>
+        <div class="tag-item" onclick="toggleKeyword('healing')">放松治愈</div>
+        <div class="tag-item" onclick="toggleKeyword('unique')">小众猎奇</div>
+      </div>
+      <p class="tag-hint" id="keywordHint">已选择 0/2 个关键词</p>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q6</span>
+        <span>有没有什么特殊需求或想法？</span>
+      </h2>
+      <textarea class="status-input" id="routeExtraInfo" placeholder="比如：寿星喜欢猫咪、想要惊喜环节、有忌口等（选填）"></textarea>
+    </div>
+
+    <div class="question-footer">
+      <button class="btn-next" onclick="submitRouteForm()">开始推荐</button>
+    </div>
+  </div>
+
+  <div id="routeLoadingPage" class="page loading-page">
+    <div class="loading-avatar">🎉</div>
+    <h1 class="loading-title">正在为你匹配生日活动...</h1>
+    <p class="loading-subtitle">AI正在分析最适合的创意方案</p>
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="loading-step active">
+        <span class="step-dot"></span>
+        <span>分析寿星偏好</span>
+      </div>
+      <div class="loading-step" id="routeStep2">
+        <span class="step-dot"></span>
+        <span>匹配活动类型</span>
+      </div>
+      <div class="loading-step" id="routeStep3">
+        <span class="step-dot"></span>
+        <span>生成推荐方案</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="activityResultPage" class="page gift-result-page">
+    <a href="#" class="back-link" onclick="showPage('routePage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>重新规划</span>
+    </a>
+
+    <div class="result-header">
+      <h1 class="result-title">为你推荐的3个生日活动</h1>
+      <p class="result-subtitle">根据寿星的性格和预算，AI为你精选了以下创意活动</p>
+    </div>
+
+    <div class="gifts-grid" id="activitiesGrid">
+    </div>
+  </div>
+
+  <div id="activityDetailPage" class="page gift-detail-page">
+    <div class="detail-header">
+      <a href="#" class="detail-back-btn" onclick="showPage('activityResultPage'); return false;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>返回</span>
+      </a>
+    </div>
+
+    <div class="detail-main">
+      <div class="detail-image-section">
+        <div class="detail-image" id="activityDetailIcon">🧘‍♀️</div>
+        <div class="detail-name" id="activityDetailName">SPA疗愈之旅</div>
+        <div class="detail-price" id="activityDetailPrice">¥299-599/人</div>
+        <div class="detail-tags" id="activityDetailTags">
+          <span class="detail-tag">放松治愈</span>
+          <span class="detail-tag">2-3小时</span>
+          <span class="detail-tag">适合2人</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h2 class="section-title">
+          <span class="section-icon">💡</span>
+          推荐理由
+        </h2>
+        <div class="reason-content" id="activityDetailReason">
+          根据寿星"佛系躺平"的性格特点，一场深度放松的SPA体验是最合适的选择。让TA在生日这天彻底放下压力，享受专属的疗愈时光。
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h2 class="section-title">
+          <span class="section-icon">⏱️</span>
+          活动时长
+        </h2>
+        <div class="reason-content" id="activityDetailDuration">
+          建议安排2-3小时，包含全身按摩、面部护理等环节，让身心得到充分放松。
+        </div>
+      </div>
+
+      <div class="detail-section buy-section">
+        <h2 class="section-title">
+          <span class="section-icon">📝</span>
+          小贴士
+        </h2>
+        <div class="buy-tips" id="activityDetailTips">
+          <p>• 提前1-2天预约，确保有合适的时间段</p>
+          <p>• 告知店家是生日体验，部分店铺有惊喜服务</p>
+          <p>• 建议穿着宽松舒适的衣物</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="giftLoadingPage" class="page loading-page">
+    <div class="loading-avatar">🤖</div>
+    <h1 class="loading-title">正在分析TA的生日人格...</h1>
+    <p class="loading-subtitle">正在构建TA的生日偏好模型</p>
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="loading-step active">
+        <span class="step-dot"></span>
+        <span>分析性格特征</span>
+      </div>
+      <div class="loading-step" id="step2">
+        <span class="step-dot"></span>
+        <span>匹配礼物偏好</span>
+      </div>
+      <div class="loading-step" id="step3">
+        <span class="step-dot"></span>
+        <span>生成推荐方案</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="giftPage" class="page gift-question-page">
+    <a href="#" class="back-link" onclick="showPage('homePage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回生日日历</span>
+    </a>
+
+    <div class="question-header">
+      <h1 class="question-title">TA是谁？</h1>
+      <p class="question-subtitle">回答几个小问题，AI会帮你选出最合适的礼物</p>
+    </div>
+
+    <div class="question-progress">
+      <div class="progress-dot active" id="q1-dot"></div>
+      <div class="progress-dot" id="q2-dot"></div>
+      <div class="progress-dot" id="q3-dot"></div>
+      <div class="progress-dot" id="q4-dot"></div>
+      <div class="progress-dot" id="q5-dot"></div>
+      <div class="progress-dot" id="q6-dot"></div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q1</span>
+        <span>寿星与你的关系是？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectAnswer('q1', 'friend')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">挚友 / 闺蜜 / 死党</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q1', 'lover')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">男女朋友 / 伴侣</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q1', 'acquaintance')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">普通朋友 / 同学 / 同事</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q1', 'elder')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">父母 / 长辈 / 亲属</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q1', 'child')">
+          <div class="answer-option">E</div>
+          <div class="answer-content">
+            <div class="answer-title">孩子 / 晚辈</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q2</span>
+        <span>如果用三个词形容寿星的性格，你会选哪组？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectAnswer('q2', 'cute')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">可爱软萌</div>
+            <div class="answer-desc">喜欢毛绒、粉色、治愈系小物</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q2', 'cool')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">酷炫潮流</div>
+            <div class="answer-desc">喜欢街头风、暗黑系、小众设计、科技感</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q2', 'art')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">文艺清新</div>
+            <div class="answer-desc">喜欢摄影、手作、香薰、胶片感、植物</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q2', 'minimal')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">极简实用</div>
+            <div class="answer-desc">喜欢收纳、黑科技、功能性强的物品、讨厌花里胡哨</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q2', 'luxury')">
+          <div class="answer-option">E</div>
+          <div class="answer-content">
+            <div class="answer-title">奢华精致</div>
+            <div class="answer-desc">喜欢轻奢、大牌美妆、设计师品牌、质感好</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q2', 'healthy')">
+          <div class="answer-option">F</div>
+          <div class="answer-content">
+            <div class="answer-title">佛系养生</div>
+            <div class="answer-desc">喜欢泡脚桶、养生壶、按摩仪、早睡早起</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q3</span>
+        <span>寿星平时的爱好是？<span style="font-size:14px;color:#9A9A9A;font-weight:normal;">（可多选，最多3个）</span></span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="toggleHobby('food')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">美食狂魔</div>
+            <div class="answer-desc">爱吃、爱探店、爱做饭、爱囤零食</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('beauty')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">美妆达人</div>
+            <div class="answer-desc">爱化妆、护肤、研究穿搭、看时尚杂志</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('anime')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">二次元/游戏宅</div>
+            <div class="answer-desc">爱打游戏、追番、看漫画</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('reading')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">文艺书虫</div>
+            <div class="answer-desc">爱读书、写手账、逛展、看话剧</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('music')">
+          <div class="answer-option">E</div>
+          <div class="answer-content">
+            <div class="answer-title">音乐发烧友</div>
+            <div class="answer-desc">爱听歌、追现场、玩乐器、买黑胶/耳机</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('sports')">
+          <div class="answer-option">F</div>
+          <div class="answer-content">
+            <div class="answer-title">运动达人</div>
+            <div class="answer-desc">健身、瑜伽、徒步、球类、骑行</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('pet')">
+          <div class="answer-option">G</div>
+          <div class="answer-content">
+            <div class="answer-title">铲屎官</div>
+            <div class="answer-desc">养猫养狗养植物，把宠物当孩子</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="toggleHobby('travel')">
+          <div class="answer-option">H</div>
+          <div class="answer-content">
+            <div class="answer-title">旅行流浪家</div>
+            <div class="answer-desc">喜欢去不同城市，爱收集机票门票</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q4</span>
+        <span>在收礼物时，TA更看重什么？</span>
+      </h2>
+      <div class="answer-grid">
+        <div class="answer-card" onclick="selectAnswer('q4', 'surprise')">
+          <div class="answer-option">A</div>
+          <div class="answer-content">
+            <div class="answer-title">惊喜感</div>
+            <div class="answer-desc">喜欢拆盲盒、未知的快乐，哪怕不贵但要猜不到</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q4', 'practical')">
+          <div class="answer-option">B</div>
+          <div class="answer-content">
+            <div class="answer-title">实用性</div>
+            <div class="answer-desc">必须用得上的东西，否则会觉得占地方</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q4', 'emotion')">
+          <div class="answer-option">C</div>
+          <div class="answer-content">
+            <div class="answer-title">情绪价值</div>
+            <div class="answer-desc">喜欢贺卡、手写信、定制刻字、走心的陪伴</div>
+          </div>
+        </div>
+        <div class="answer-card" onclick="selectAnswer('q4', 'social')">
+          <div class="answer-option">D</div>
+          <div class="answer-content">
+            <div class="answer-title">社交货币</div>
+            <div class="answer-desc">喜欢能发朋友圈、被大家夸赞"好看/高级"的东西</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q5</span>
+        <span>补充信息</span>
+      </h2>
+      <textarea class="status-input" id="extraInfo" placeholder="TA最近有什么特别想要的东西？或者有什么需要提醒的信息？（选填）"></textarea>
+    </div>
+
+    <div class="question-section">
+      <h2 class="section-title">
+        <span class="question-number">Q6</span>
+        <span>你这次的预算大概是？</span>
+      </h2>
+      <div class="budget-options">
+        <div class="budget-option" onclick="selectBudget('low')">¥50以下</div>
+        <div class="budget-option" onclick="selectBudget('mid-low')">¥50-100</div>
+        <div class="budget-option" onclick="selectBudget('mid')">¥100-300</div>
+        <div class="budget-option" onclick="selectBudget('mid-high')">¥300-500</div>
+        <div class="budget-option" onclick="selectBudget('high')">¥500以上</div>
+      </div>
+    </div>
+
+    <div class="question-footer">
+      <button class="btn-next" onclick="submitGiftForm()">开始分析</button>
+    </div>
+  </div>
+
+  <script>
+    const DEEPSEEK_API_KEY = 'sk-1cde8c44bce64141b3960e845fa9aebd';
+    const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
+
+    async function callDeepSeek(prompt) {
+      try {
+        const response = await fetch(DEEPSEEK_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages: [
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.7,
+            max_tokens: 2000
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('API调用失败：' + response.status);
+        }
+
+        const data = await response.json();
+        return data.choices[0].message.content;
+      } catch (error) {
+        console.error('DeepSeek调用错误:', error);
+        throw error;
+      }
+    }
+
+    function extractJSON(text) {
+      const match = text.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          return JSON.parse(match[0]);
+        } catch (e) {
+          console.error('JSON解析失败:', e);
+        }
+      }
+      const match2 = text.match(/\{[\s\S]*\}/);
+      if (match2) {
+        try {
+          return JSON.parse(match2[0]);
+        } catch (e) {
+          console.error('JSON解析失败:', e);
+        }
+      }
+      return null;
+    }
+
+    let currentMonth = new Date();
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.body.scrollTop = 0;
+    }
+
+    function logout() {
+      showPage('homePage');
+    }
+
+    // 生日管理相关变量
+    let birthdays = [];
+    let selectedAvatar = '';
+
+    // 从localStorage加载生日数据
+    function loadBirthdays() {
+      const saved = localStorage.getItem('birthdays');
+      if (saved) {
+        birthdays = JSON.parse(saved);
+      } else {
+        birthdays = [
+          { name: '小美', avatar: '', date: '2025-06-18' },
+          { name: '阿杰', avatar: '', date: '2025-06-20' },
+          { name: '小雨', avatar: '', date: '2025-06-22' }
+        ];
+        saveBirthdays();
+      }
+    }
+
+    // 保存生日数据到localStorage
+    function saveBirthdays() {
+      localStorage.setItem('birthdays', JSON.stringify(birthdays));
+    }
+
+    // 打开添加生日弹窗
+    function openAddBirthdayModal() {
+      document.getElementById('addBirthdayModal').classList.add('active');
+      document.getElementById('birthdayName').value = '';
+      document.getElementById('birthdayDate').value = '';
+      selectedAvatar = '';
+      resetAvatarUpload();
+    }
+
+    // 重置头像上传区域
+    function resetAvatarUpload() {
+      const preview = document.getElementById('avatarUploadPreview');
+      preview.innerHTML = `
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>点击上传照片</span>
+      `;
+    }
+
+    // 处理头像上传
+    function handleBirthdayAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedAvatar = e.target.result;
+        const preview = document.getElementById('avatarUploadPreview');
+        preview.innerHTML = `<img src="${selectedAvatar}" alt="头像预览">`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 关闭添加生日弹窗
+    function closeAddBirthdayModal() {
+      document.getElementById('addBirthdayModal').classList.remove('active');
+    }
+
+    // 提交生日
+    function submitBirthday() {
+      const name = document.getElementById('birthdayName').value.trim();
+      const date = document.getElementById('birthdayDate').value;
+
+      if (!name) {
+        alert('请输入姓名');
+        return;
+      }
+      if (!date) {
+        alert('请选择生日日期');
+        return;
+      }
+
+      const birthday = {
+        name,
+        avatar: selectedAvatar,
+        date,
+        completed: false
+      };
+
+      birthdays.push(birthday);
+      saveBirthdays();
+      closeAddBirthdayModal();
+      updateAllBirthdayDisplays();
+    }
+
+    // 显示生日详情弹窗
+    function showBirthdayDetail(birthday) {
+      const modal = document.getElementById('birthdayDetailModal');
+      const content = document.getElementById('birthdayDetailContent');
+      
+      const birthdayDate = new Date(birthday.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      let birthdayThisYear = new Date(today.getFullYear(), birthdayDate.getMonth(), birthdayDate.getDate());
+      if (birthdayThisYear < today) {
+        birthdayThisYear.setFullYear(birthdayThisYear.getFullYear() + 1);
+      }
+      
+      const diffTime = birthdayThisYear - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      let countdownText = '';
+      if (diffDays === 0) {
+        countdownText = '🎂 今天就是生日！';
+      } else if (diffDays === 1) {
+        countdownText = '🎈 明天就是生日！';
+      } else {
+        countdownText = `📅 还有 ${diffDays} 天就是生日`;
+      }
+      
+      const month = birthdayDate.getMonth() + 1;
+      const day = birthdayDate.getDate();
+      
+      const avatarHtml = birthday.avatar && birthday.avatar.startsWith('data:image')
+        ? `<img src="${birthday.avatar}" alt="${birthday.name}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #6B6B6B;">`
+        : `<div style="font-size: 64px;">${birthday.name.charAt(0)}</div>`;
+      
+      content.innerHTML = `
+        <div class="birthday-detail-avatar">${avatarHtml}</div>
+        <div class="birthday-detail-name">${birthday.name}</div>
+        <div class="birthday-detail-date">${month}月${day}日</div>
+        <div class="birthday-detail-countdown">${countdownText}</div>
+      `;
+      
+      modal.classList.add('active');
+    }
+
+    // 关闭生日详情弹窗
+    function closeBirthdayDetailModal() {
+      document.getElementById('birthdayDetailModal').classList.remove('active');
+    }
+
+    // 跳转到智选礼物页面
+    function goToGiftPage() {
+      closeBirthdayDetailModal();
+      showPage('giftPage');
+    }
+
+    // 跳转到时光留影页面
+    function goToMemoryPage() {
+      closeBirthdayDetailModal();
+      showPage('memoryPage');
+    }
+
+    // 更新所有生日显示
+    function updateAllBirthdayDisplays() {
+      updateCalendar();
+      updateTodayBirthdays();
+      updateUpcomingBirthdays();
+    }
+
+    // 渲染头像
+    function renderAvatar(birthday) {
+      if (birthday.avatar && birthday.avatar.startsWith('data:image')) {
+        return `<div class="birthday-avatar"><img src="${birthday.avatar}" alt="${birthday.name}"></div>`;
+      } else {
+        const firstChar = birthday.name.charAt(0);
+        return `<div class="birthday-avatar">${firstChar}</div>`;
+      }
+    }
+
+    // 更新今日生日
+    function updateTodayBirthdays() {
+      const container = document.getElementById('todayBirthdays');
+      const today = new Date();
+      const todayMonth = today.getMonth();
+      const todayDay = today.getDate();
+
+      const todayList = birthdays.filter(b => {
+        const bDate = new Date(b.date);
+        return bDate.getMonth() === todayMonth && bDate.getDate() === todayDay;
+      });
+
+      if (todayList.length === 0) {
+        container.innerHTML = '<div class="empty-state">今天没有生日</div>';
+      } else {
+        container.innerHTML = todayList.map(b => `
+          <div class="birthday-item">
+            ${renderAvatar(b)}
+            <div class="birthday-info">
+              <div class="birthday-name">${b.name}</div>
+              <div class="birthday-date today">今天生日 🎂</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 更新即将生日提醒
+    function updateUpcomingBirthdays() {
+      const container = document.getElementById('upcomingBirthdays');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const upcoming = birthdays
+        .map(b => {
+          const bDate = new Date(today.getFullYear(), new Date(b.date).getMonth(), new Date(b.date).getDate());
+          if (bDate < today) {
+            bDate.setFullYear(bDate.getFullYear() + 1);
+          }
+          const diffTime = bDate - today;
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          return { ...b, daysUntil: diffDays, birthdayDate: bDate };
+        })
+        .filter(b => b.daysUntil > 0 && b.daysUntil <= 30)
+        .sort((a, b) => a.daysUntil - b.daysUntil);
+
+      if (upcoming.length === 0) {
+        container.innerHTML = '<div class="empty-state">最近没有即将到来的生日</div>';
+      } else {
+        container.innerHTML = upcoming.map(b => `
+          <div class="birthday-item">
+            ${renderAvatar(b)}
+            <div class="birthday-info">
+              <div class="birthday-name">${b.name}</div>
+              <div class="birthday-date upcoming">${b.daysUntil}天后生日</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 更新日历显示
+    function updateCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      
+      const grid = document.getElementById('calendarGrid');
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      let html = weekdays.map(d => `<div class="calendar-weekday">${d}</div>`).join('');
+      
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div class="calendar-day"></div>';
+      }
+      
+      const birthdayDays = birthdays
+        .filter(b => {
+          const bDate = new Date(b.date);
+          return bDate.getMonth() === month;
+        })
+        .map(b => ({ day: new Date(b.date).getDate(), birthday: b }));
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = today.getFullYear() === year && 
+                        today.getMonth() === month && 
+                        today.getDate() === day;
+        const birthdayInfo = birthdayDays.find(b => b.day === day);
+        
+        let classes = 'calendar-day';
+        if (isToday) classes += ' today';
+        if (birthdayInfo) classes += ' has-birthday';
+        
+        let extraContent = '';
+        if (birthdayInfo) {
+          extraContent = '<span class="birthday-dot"></span>';
+        }
+        
+        html += `<div class="${classes}" onclick="${birthdayInfo ? `showBirthdayDetail(${JSON.stringify(birthdayInfo.birthday).replace(/"/g, '&quot;')})` : ''}">
+          ${day}
+          ${extraContent}
+        </div>`;
+      }
+      
+      grid.innerHTML = html;
+    }
+
+    // 月份切换
+    function changeMonth(delta) {
+      currentMonth.setMonth(currentMonth.getMonth() + delta);
+      document.getElementById('calendarMonth').textContent = 
+        `${currentMonth.getFullYear()}年${currentMonth.getMonth() + 1}月`;
+      updateCalendar();
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      loadBirthdays();
+      // 初始化月份显示
+      document.getElementById('calendarMonth').textContent = 
+        `${currentMonth.getFullYear()}年${currentMonth.getMonth() + 1}月`;
+      updateAllBirthdayDisplays();
+    });
+
+    let giftAnswers = {};
+
+    function selectAnswer(question, answer) {
+      giftAnswers[question] = answer;
+      
+      document.querySelectorAll(`[onclick*="selectAnswer('${question}'"]`).forEach(card => {
+        card.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      const dotId = `${question}-dot`;
+      const dot = document.getElementById(dotId);
+      if (dot) {
+        dot.classList.add('active');
+      }
+    }
+
+    let selectedBudget = '';
+
+    function selectBudget(budget) {
+      selectedBudget = budget;
+      document.querySelectorAll('.budget-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      const dot = document.getElementById('q6-dot');
+      if (dot) {
+        dot.classList.add('active');
+      }
+    }
+
+    let selectedHobbies = [];
+
+    function toggleHobby(hobby) {
+      const index = selectedHobbies.indexOf(hobby);
+      if (index > -1) {
+        selectedHobbies.splice(index, 1);
+      } else {
+        if (selectedHobbies.length < 3) {
+          selectedHobbies.push(hobby);
+        } else {
+          alert('最多只能选择3个爱好');
+          return;
+        }
+      }
+      
+      document.querySelectorAll('[onclick*="toggleHobby("]').forEach(card => {
+        card.classList.remove('selected');
+      });
+      selectedHobbies.forEach(h => {
+        const card = document.querySelector(`[onclick="toggleHobby('${h}')"]`);
+        if (card) card.classList.add('selected');
+      });
+      
+      const dot = document.getElementById('q3-dot');
+      if (dot && selectedHobbies.length > 0) {
+        dot.classList.add('active');
+      } else if (dot) {
+        dot.classList.remove('active');
+      }
+    }
+
+    async function submitGiftForm() {
+      if (!giftAnswers['q1']) {
+        alert('请回答Q1：寿星与你的关系是？');
+        return;
+      }
+      if (!giftAnswers['q2']) {
+        alert('请回答Q2：如果用三个词形容寿星的性格，你会选哪组？');
+        return;
+      }
+      if (selectedHobbies.length === 0) {
+        alert('请回答Q3：至少选择1个爱好');
+        return;
+      }
+      if (!giftAnswers['q4']) {
+        alert('请回答Q4：在收礼物时，TA更看重什么？');
+        return;
+      }
+      if (!selectedBudget) {
+        alert('请选择Q6：你的预算大概是？');
+        return;
+      }
+      
+      showPage('giftLoadingPage');
+      
+      const budgetLabels = {
+        'low': '50元以下',
+        'mid-low': '50-100元',
+        'mid': '100-300元',
+        'mid-high': '300-500元',
+        'high': '500元以上'
+      };
+      
+      const relationLabels = {
+        'friend': '好朋友 / 闺蜜 / 兄弟',
+        'lover': '男女朋友 / 伴侣',
+        'acquaintance': '普通朋友 / 同学 / 同事',
+        'elder': '父母 / 长辈 / 亲属',
+        'child': '孩子 / 晚辈'
+      };
+      
+      const personalityLabels = {
+        'cute': '可爱软萌，喜欢毛绒、粉色、治愈系小物',
+        'cool': '酷炫潮流，喜欢街头风、暗黑系、小众设计、科技感',
+        'art': '文艺清新，喜欢摄影、手作、香薰、胶片感、植物',
+        'minimal': '极简实用，喜欢收纳、黑科技、功能性强的物品、讨厌花里胡哨',
+        'luxury': '奢华精致，喜欢轻奢、大牌美妆、设计师品牌、质感好',
+        'healthy': '佛系养生，喜欢泡脚桶、养生壶、按摩仪、早睡早起'
+      };
+      
+      const hobbyLabels = {
+        'food': '美食狂魔，爱吃、爱探店、爱做饭、爱囤零食',
+        'beauty': '美妆达人，爱化妆、护肤、研究穿搭、看时尚杂志',
+        'anime': '二次元/游戏宅，爱打游戏、追番、看漫画',
+        'reading': '文艺书虫，爱读书、写手账、逛展、看话剧',
+        'music': '音乐发烧友，爱听歌、追现场、玩乐器、买黑胶/耳机',
+        'sports': '运动达人，健身、瑜伽、徒步、球类、骑行',
+        'pet': '铲屎官，养猫养狗养植物，把宠物当孩子',
+        'travel': '旅行流浪家，喜欢去不同城市，爱收集机票门票'
+      };
+      
+      const hobbyStr = selectedHobbies.map(h => hobbyLabels[h] || h).join('、');
+      
+      const focusLabels = {
+        'surprise': '惊喜感，喜欢出乎意料的礼物',
+        'utility': '实用性，礼物要能用得上',
+        'emotion': '情绪价值，走心有意义最重要',
+        'social': '社交货币，能发朋友圈有面子'
+      };
+      
+      const prompt = `你是一个专业的生日礼物推荐师。
+
+用户信息：
+- 收礼人与用户的关系：${relationLabels[giftAnswers['q1']] || giftAnswers['q1']}
+- 收礼人性格：${personalityLabels[giftAnswers['q2']] || giftAnswers['q2']}
+- 收礼人爱好：${hobbyStr}
+- 收礼时更看重：${focusLabels[giftAnswers['q4']] || giftAnswers['q4']}
+- 预算范围：${budgetLabels[selectedBudget] || selectedBudget}
+
+请推荐3个最合适的生日礼物，严格按照以下JSON格式返回：
+
+[
+  {
+    "id": "gift1",
+    "icon": "一个emoji表情",
+    "name": "礼物名称",
+    "price": "价格，如¥158",
+    "tags": ["标签1", "标签2", "标签3"],
+    "reason": "推荐理由，100字左右，说明为什么适合这个人，结合性格和爱好",
+    "buyTips": "购买建议/心意附加建议，50字左右，告诉用户怎么送更有心意"
+  }
+]
+
+要求：
+- 3个礼物价格都必须在预算范围内
+- 礼物要贴合性格和爱好
+- 推荐理由要走心，结合用户看重的点
+- 只返回JSON数组，不要有其他解释文字
+- 礼物要有创意，不要太俗套`;
+
+      try {
+        const result = await callDeepSeek(prompt);
+        const gifts = extractJSON(result);
+        
+        if (gifts && Array.isArray(gifts) && gifts.length >= 3) {
+          aiGiftData = {};
+          gifts.forEach((gift, index) => {
+            aiGiftData['ai-gift-' + index] = gift;
+          });
+          aiGiftIds = gifts.map((_, index) => 'ai-gift-' + index);
+          
+          document.getElementById('step2').classList.add('active');
+          setTimeout(() => {
+            document.getElementById('step3').classList.add('active');
+            setTimeout(() => {
+              renderGiftResult();
+              showPage('giftResultPage');
+            }, 500);
+          }, 500);
+        } else {
+          throw new Error('AI返回数据格式不对');
+        }
+      } catch (error) {
+        console.error('生成礼物推荐失败:', error);
+        alert('生成失败：' + error.message + '，请稍后重试');
+        showPage('giftPage');
+      }
+    }
+
+    let aiGiftData = {};
+    let aiGiftIds = [];
+
+    const budgetGiftMap = {
+      'low': ['low-card', 'low-snack', 'low-plant'],
+      'mid-low': ['mid-low-notebook', 'mid-low-mug', 'mid-low-candle'],
+      'mid': ['mid-diy', 'mid-book', 'mid-speaker'],
+      'mid-high': ['mid-high-camera', 'mid-high-perfume', 'mid-high-watch'],
+      'high': ['high-jewelry', 'high-headphone', 'high-travel']
+    };
+
+    function renderGiftResult() {
+      let giftIds;
+      let sourceData;
+      
+      if (aiGiftIds.length > 0) {
+        giftIds = aiGiftIds;
+        sourceData = aiGiftData;
+      } else {
+        giftIds = budgetGiftMap[selectedBudget] || budgetGiftMap['mid'];
+        sourceData = giftData;
+      }
+      
+      const grid = document.getElementById('giftsGrid');
+      
+      grid.innerHTML = giftIds.map(id => {
+        const gift = sourceData[id];
+        if (!gift) return '';
+        const tagsHtml = gift.tags.map(tag => `<span class="gift-tag">${tag}</span>`).join('');
+        return `
+          <div class="gift-card" onclick="showGiftDetail('${id}')">
+            <div class="gift-image">${gift.icon}</div>
+            <div class="gift-info">
+              <div class="gift-name">${gift.name}</div>
+              <div class="gift-reason">${gift.reason.substring(0, 50)}...</div>
+              <div class="gift-tags">
+                ${tagsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const giftData = {
+      'low-card': {
+        icon: '💌',
+        name: '手写心意卡片',
+        price: '¥30',
+        tags: ['心意', '手工', '纪念'],
+        reason: '一张手写的卡片胜过千言万语。用心写下你们的故事和祝福，这是最珍贵的礼物。可以贴上你们的合照，画一些可爱的小插画，让卡片充满个人特色。多年后再翻开，依然能感受到此刻的温暖。',
+        buyTips: '选择质感好的卡纸和钢笔，字迹工整一些，配上信封和火漆印章会更有仪式感。'
+      },
+      'low-snack': {
+        icon: '🍪',
+        name: '手工曲奇礼盒',
+        price: '¥45',
+        tags: ['美食', '甜蜜', '治愈'],
+        reason: '没有人能拒绝好吃的曲奇饼干！选择造型可爱的礼盒装，每一块都是满满的心意。酥酥脆脆的口感，搭配一杯热茶或咖啡，是生日这天最幸福的小确幸。',
+        buyTips: '可以选择多种口味混合装，注意查看保质期，优先选择手工现做的店铺。'
+      },
+      'low-plant': {
+        icon: '🌱',
+        name: '迷你多肉盆栽',
+        price: '¥35',
+        tags: ['治愈', '绿植', '陪伴'],
+        reason: '一盆可爱的小多肉，象征着生机勃勃的新一岁。不需要太多照顾，却能带来满满的治愈感。放在书桌上，每次看到都会想起你的心意，陪伴TA度过每一天。',
+        buyTips: '选择好养的品种如玉露、熊童子等，配上可爱的小花盆，附上养护小卡片。'
+      },
+      'mid-low-mug': {
+        icon: '☕',
+        name: '定制马克杯',
+        price: '¥79',
+        tags: ['实用', '定制', '日常'],
+        reason: '每天喝水都能用到的马克杯，印上你们的合照或TA喜欢的图案，让每一口水都充满心意。早上喝咖啡、晚上喝牛奶，陪伴TA的每一个日常时刻，实用又有意义。',
+        buyTips: '选择陶瓷材质，图案印刷要清晰，可以加印名字或日期，更有专属感。'
+      },
+      'mid-low-candle': {
+        icon: '🕯️',
+        name: '香薰蜡烛套装',
+        price: '¥89',
+        tags: ['治愈', '氛围', '放松'],
+        reason: '点燃蜡烛的那一刻，整个房间都变得温柔起来。选择TA喜欢的香味，在生日这天营造浪漫温馨的氛围。无论是独处时光还是与朋友相聚，都能增添仪式感。',
+        buyTips: '选择天然大豆蜡更安全，推荐雪松、薰衣草、柑橘等清新不刺鼻的香味。'
+      },
+      'mid-low-notebook': {
+        icon: '📓',
+        name: '精美手账本套装',
+        price: '¥68',
+        tags: ['文艺', '实用', '记录'],
+        reason: '一本好看的手账本，让记录生活变成一种享受。配上贴纸和胶带，TA可以用它记录心情、规划生活、收集票据。每一页都是生活的痕迹，也是你们友谊的见证。',
+        buyTips: '选择纸张厚实的款式，内页格式丰富一些，搭配同系列贴纸和和纸胶带。'
+      },
+      'mid-book': {
+        icon: '📚',
+        name: '文艺精装书籍',
+        price: '¥158',
+        tags: ['文艺', '创意', '阅读'],
+        reason: '根据TA的喜好挑选一本精美的书籍，可以是TA喜欢的作家的新作，也可以是一本治愈系的插画集。读书是最低成本的旅行，让这本书带TA去看更广阔的世界。',
+        buyTips: '选择精装版本，质感更好，更适合作为礼物。可以提前在书中夹一张手写祝福卡片，增加心意。'
+      },
+      'mid-diy': {
+        icon: '🎨',
+        name: '手工DIY材料包',
+        price: '¥128',
+        tags: ['手工', '创意', '乐趣'],
+        reason: '一套精致的DIY材料包，让TA在闲暇时光享受创作的乐趣。可以是编织、刺绣、滴胶或拼豆，完成后的作品既有成就感又实用。制作的过程本身就是最好的放松。',
+        buyTips: '选择材料包时注意查看配件是否齐全，优先选择配有详细教程的套装，新手也能轻松上手。'
+      },
+      'mid-speaker': {
+        icon: '🎵',
+        name: '复古蓝牙音箱',
+        price: '¥259',
+        tags: ['音乐', '复古', '品质'],
+        reason: '简约优雅的复古音箱，音质出色，颜值也高。无论是工作时播放轻音乐，还是周末收拾房间时放歌，都能让平凡的日子变得有滋有味。放在桌面上也是一件精致的装饰品。',
+        buyTips: '建议选择续航时间长、音质清晰的款式，注意查看蓝牙连接距离和是否支持多种连接方式。'
+      },
+      'mid-high-perfume': {
+        icon: '🌸',
+        name: '小众香水礼盒',
+        price: '¥398',
+        tags: ['精致', '气质', '独特'],
+        reason: '一瓶独特的小众香水，是品味和气质的象征。不撞香的味道，就像TA一样特别。选择清新自然的香型，每天出门前喷一下，整个人都自信起来，是藏在细节里的精致。',
+        buyTips: '可以先了解TA喜欢的香型，选择木质调、花香调或果香调，30-50ml的大小刚刚好。'
+      },
+      'mid-high-watch': {
+        icon: '⌚',
+        name: '简约设计腕表',
+        price: '¥459',
+        tags: ['实用', '气质', '百搭'],
+        reason: '一块设计简约的手表，既是计时工具也是时尚配饰。经典的款式永不过时，戴在手上提升整体气质。每分每秒的流逝，都在提醒着新一岁的美好时光正在进行中。',
+        buyTips: '选择简约百搭的款式，皮带款更休闲商务，金属链表带更精致，根据TA的风格选择。'
+      },
+      'mid-high-camera': {
+        icon: '📷',
+        name: '复古胶卷相机',
+        price: '¥368',
+        tags: ['复古', '文艺', '记录'],
+        reason: '一台复古胶卷相机，带TA回到那个慢时光的年代。拍出来的照片自带滤镜感，每一张都充满故事感。可以约TA一起去拍照，记录生日这天的美好瞬间，冲洗出来后特别有纪念意义。',
+        buyTips: '选择傻瓜胶卷相机操作更简单，注意相机是否需要电池，搭配几卷胶卷一起送。'
+      },
+      'high-jewelry': {
+        icon: '💎',
+        name: '设计师款银饰',
+        price: '¥699',
+        tags: ['精致', '气质', '永恒'],
+        reason: '一件设计独特的银饰，是可以长久珍藏的礼物。选择简约有设计感的款式，日常也能佩戴。银饰会随着佩戴时间产生独特的氧化痕迹，就像你们的感情一样，越久越有味道。',
+        buyTips: '选择925银材质不易过敏，可以刻上名字或日期，增加专属感，搭配精致的首饰盒。'
+      },
+      'high-travel': {
+        icon: '✈️',
+        name: '周末短途旅行',
+        price: '¥888',
+        tags: ['体验', '难忘', '冒险'],
+        reason: '最好的礼物是回忆！策划一场说走就走的短途旅行，去周边的城市或小镇住一晚。一起探索新的地方，吃美食，拍照片，创造专属于你们的生日回忆。多年后想起，依然会觉得温暖。',
+        buyTips: '提前做好攻略，订好酒店和车票，准备好行程清单，可以准备一些小惊喜增加仪式感。'
+      },
+      'high-headphone': {
+        icon: '🎧',
+        name: '降噪无线耳机',
+        price: '¥799',
+        tags: ['品质', '实用', '科技'],
+        reason: '一副好的降噪耳机，是送给音乐爱好者的绝佳礼物。通勤路上、工作学习时，戴上耳机就是一个人的世界。音质出色，佩戴舒适，让TA随时随地都能享受高品质的音乐体验。',
+        buyTips: '选择大牌品质有保障，注意佩戴舒适度和续航时间，白色、黑色都很百搭。'
+      }
+    };
+
+    function showGiftDetail(giftId) {
+      let gift = aiGiftData[giftId];
+      if (!gift) {
+        gift = giftData[giftId];
+      }
+      if (!gift) return;
+      
+      document.getElementById('detailIcon').textContent = gift.icon;
+      document.getElementById('detailName').textContent = gift.name;
+      document.getElementById('detailPrice').textContent = gift.price;
+      document.getElementById('detailReason').textContent = gift.reason;
+      
+      const tagsHtml = gift.tags.map(tag => `<span class="detail-tag">${tag}</span>`).join('');
+      document.getElementById('detailTags').innerHTML = tagsHtml;
+      
+      document.querySelector('.buy-tips p').textContent = gift.buyTips;
+      
+      showPage('giftDetailPage');
+    }
+
+    // 生日漫游相关变量和函数
+    let routeAnswers = {};
+    let selectedRouteBudget = '';
+    let selectedKeywords = [];
+
+    function selectRouteAnswer(question, answer) {
+      routeAnswers[question] = answer;
+      
+      document.querySelectorAll(`[onclick*="selectRouteAnswer('${question}'"]`).forEach(card => {
+        card.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      const dotId = `${question}-dot`;
+      const dot = document.getElementById(dotId);
+      if (dot) {
+        dot.classList.add('active');
+      }
+    }
+
+    function selectRouteBudget(budget) {
+      selectedRouteBudget = budget;
+      document.querySelectorAll('#routePage .budget-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+      
+      const dot = document.getElementById('rq4-dot');
+      if (dot) {
+        dot.classList.add('active');
+      }
+    }
+
+    function toggleKeyword(keyword) {
+      const index = selectedKeywords.indexOf(keyword);
+      if (index > -1) {
+        selectedKeywords.splice(index, 1);
+      } else {
+        if (selectedKeywords.length < 2) {
+          selectedKeywords.push(keyword);
+        } else {
+          alert('最多只能选择2个关键词');
+          return;
+        }
+      }
+      
+      event.currentTarget.classList.toggle('selected');
+      
+      const hint = document.getElementById('keywordHint');
+      if (hint) {
+        hint.textContent = `已选择 ${selectedKeywords.length}/2 个关键词`;
+      }
+      
+      const dot = document.getElementById('rq5-dot');
+      if (dot && selectedKeywords.length > 0) {
+        dot.classList.add('active');
+      }
+    }
+
+    async function submitRouteForm() {
+      if (!routeAnswers['rq1']) {
+        alert('请回答Q1：寿星平时是什么样的人？');
+        return;
+      }
+      if (!routeAnswers['rq2']) {
+        alert('请回答Q2：这次生日和谁一起过？');
+        return;
+      }
+      if (!routeAnswers['rq3']) {
+        alert('请回答Q3：计划用多长时间庆祝？');
+        return;
+      }
+      if (!selectedRouteBudget) {
+        alert('请选择Q4：总预算大概是多少？');
+        return;
+      }
+      if (selectedKeywords.length === 0) {
+        alert('请选择Q5：至少选择1个关键词');
+        return;
+      }
+      
+      showPage('routeLoadingPage');
+      
+      const budgetLabels = {
+        'low': '300元以内/人',
+        'mid': '300-1000元/人',
+        'high': '1000-3000元/人',
+        'luxury': '3000元以上/人'
+      };
+      
+      const personalityLabels = {
+        'party': '气氛担当，活泼外向，喜欢热闹',
+        'art': '文艺青年，安静内敛，喜欢小众有质感的',
+        'curious': '好奇宝宝，喜欢新鲜事物，爱冒险',
+        'chill': '佛系躺平，怎么舒服怎么来',
+        'hardcore': '硬核玩家，喜欢挑战和刺激'
+      };
+      
+      const peopleLabels = {
+        'couple': '二人独处，只有寿星和我',
+        'friends': '三五好友，3-6人',
+        'party': '小型派对，8-15人'
+      };
+      
+      const timeLabels = {
+        'half': '半天（4-6小时）',
+        'day': '一整天（8-12小时）',
+        'weekend': '两天一夜周末游'
+      };
+      
+      const keywordStr = selectedKeywords.join('、');
+      
+      const prompt = `你是一个专业的生日活动策划师。
+
+用户信息：
+- 寿星性格：${personalityLabels[routeAnswers['rq1']] || routeAnswers['rq1']}
+- 参与人数：${peopleLabels[routeAnswers['rq2']] || routeAnswers['rq2']}
+- 庆祝时长：${timeLabels[routeAnswers['rq3']] || routeAnswers['rq3']}
+- 预算范围：${budgetLabels[selectedRouteBudget] || selectedRouteBudget}
+- 关键词：${keywordStr}
+
+请推荐3个最合适的生日活动，严格按照以下JSON格式返回：
+
+[
+  {
+    "id": "activity1",
+    "icon": "一个emoji表情",
+    "name": "活动名称",
+    "price": "价格，如¥88-188/人",
+    "tags": ["标签1", "标签2", "标签3"],
+    "reason": "推荐理由，100字左右，说明为什么适合这个寿星和这个场合",
+    "duration": "活动时长建议，50字左右，告诉用户怎么安排时间",
+    "tips": ["小贴士1", "小贴士2", "小贴士3"]
+  }
+]
+
+要求：
+- 3个活动价格都必须在预算范围内
+- 活动要贴合寿星性格和关键词
+- 推荐理由要走心，结合参与人数和时长
+- 只返回JSON数组，不要有其他解释文字
+- 活动要有创意，不要太俗套
+- tips是一个字符串数组，3条实用建议`;
+
+      try {
+        const result = await callDeepSeek(prompt);
+        const activities = extractJSON(result);
+        
+        if (activities && Array.isArray(activities) && activities.length >= 3) {
+          aiActivityData = {};
+          activities.forEach((activity, index) => {
+            aiActivityData['ai-activity-' + index] = activity;
+          });
+          aiActivityIds = activities.map((_, index) => 'ai-activity-' + index);
+          
+          document.getElementById('routeStep2').classList.add('active');
+          setTimeout(() => {
+            document.getElementById('routeStep3').classList.add('active');
+            setTimeout(() => {
+              renderActivityResult();
+              showPage('activityResultPage');
+            }, 500);
+          }, 500);
+        } else {
+          throw new Error('AI返回数据格式不对');
+        }
+      } catch (error) {
+        console.error('生成活动推荐失败:', error);
+        alert('生成失败：' + error.message + '，请稍后重试');
+        showPage('routePage');
+      }
+    }
+
+    let aiActivityData = {};
+    let aiActivityIds = [];
+
+    const activityData = {
+      'low-picnic': {
+        icon: '🧺',
+        name: '公园野餐聚会',
+        price: '¥88-188/人',
+        tags: ['轻松休闲', '半天', '适合多人'],
+        reason: '找一个阳光明媚的下午，在公园草坪上铺一块野餐垫，带上精心准备的美食和饮料，大家一起聊天玩游戏，简单又美好。不用花费太多，却能收获满满的快乐和回忆。',
+        duration: '建议安排半天时间，下午2点到傍晚6点最合适，阳光柔和不晒，可以欣赏日落。',
+        tips: ['提前查看天气预报，选晴天出行', '准备一些桌游和蓝牙音箱增加气氛', '可以带个小帐篷或天幕遮阳']
+      },
+      'low-karaoke': {
+        icon: '🎤',
+        name: 'KTV欢唱派对',
+        price: '¥68-168/人',
+        tags: ['热闹欢乐', '3-4小时', '适合多人'],
+        reason: '没有什么比一群人在KTV里放声高歌更开心的了！生日寿星可以当麦霸，大家一起合唱生日歌，气氛超棒。各种小吃饮料畅吃畅饮，性价比超高。',
+        duration: '建议安排3-4小时，可以选择下午场更便宜，唱完正好去吃晚饭。',
+        tips: ['提前预约包厢，生日可能有优惠', '准备一些生日装饰布置包厢', '可以提前列好歌单']
+      },
+      'low-boardgame': {
+        icon: '🎲',
+        name: '桌游吧欢乐局',
+        price: '¥58-128/人',
+        tags: ['互动有趣', '半天', '适合3-8人'],
+        reason: '一群朋友围坐在一起玩桌游，笑声根本停不下来！有专业的店员教玩法，新手也能快速上手。可以点饮料小吃，舒舒服服地玩一下午，增进感情的好选择。',
+        duration: '建议安排半天（4-5小时），可以选多种类型的桌游玩，不会觉得腻。',
+        tips: ['提前了解店铺的桌游种类', '可以选有包厢的店铺更私密', '人多的话提前预约位置']
+      },
+      'mid-spa': {
+        icon: '🧘‍♀️',
+        name: 'SPA疗愈之旅',
+        price: '¥299-599/人',
+        tags: ['放松治愈', '2-3小时', '适合2人'],
+        reason: '根据寿星"佛系躺平"的性格特点，一场深度放松的SPA体验是最合适的选择。让TA在生日这天彻底放下压力，享受专属的疗愈时光。',
+        duration: '建议安排2-3小时，包含全身按摩、面部护理等环节，让身心得到充分放松。',
+        tips: ['提前1-2天预约，确保有合适的时间段', '告知店家是生日体验，部分店铺有惊喜服务', '建议穿着宽松舒适的衣物']
+      },
+      'mid-escape': {
+        icon: '🔐',
+        name: '沉浸式密室逃脱',
+        price: '¥128-268/人',
+        tags: ['刺激有趣', '2-3小时', '适合3-6人'],
+        reason: '适合好奇宝宝和硬核玩家，在解谜中增进感情，创造难忘的共同回忆。紧张刺激的氛围让每个人都全情投入。',
+        duration: '建议安排2-3小时，选择中等难度的主题，既有挑战性又不会太累。',
+        tips: ['提前预约热门主题', '穿着舒适便于活动的衣物', '可以提前了解寿星喜欢的主题类型']
+      },
+      'mid-workshop': {
+        icon: '🎨',
+        name: '手作工坊体验',
+        price: '¥198-398/人',
+        tags: ['文艺清新', '半天', '出片高颜值'],
+        reason: '适合文艺青年，一起动手制作独一无二的作品，既有意义又能留下纪念品。过程充满仪式感，成品可以永久保存。',
+        duration: '建议安排半天时间，可以选择陶艺、皮具、香薰蜡烛等不同类型。',
+        tips: ['提前了解店铺评价和作品风格', '穿着不怕弄脏的衣物', '可以提前构思想要制作的作品']
+      },
+      'midhigh-photoshoot': {
+        icon: '📸',
+        name: '生日写真拍摄',
+        price: '¥599-1299/人',
+        tags: ['仪式感', '半天', '高颜值出片'],
+        reason: '生日当然要美美的！拍一组生日写真，记录下这个特别的年纪。可以选不同风格的造型，拍出来的照片可以用很久，每次看到都会想起这个生日。',
+        duration: '建议安排半天（4-5小时），包含化妆、选服装、拍摄、选片等环节。',
+        tips: ['提前预约摄影师和档期', '可以提前看看喜欢的风格做参考', '准备几套自己喜欢的衣服']
+      },
+      'midhigh-cooking': {
+        icon: '👨‍🍳',
+        name: '私厨烹饪课体验',
+        price: '¥399-899/人',
+        tags: ['有趣实用', '半天', '适合2-4人'],
+        reason: '一起学做一道美食，既能吃到好吃的，又能学到新手艺。专业老师手把手教，零基础也没问题。做完一起品尝自己的劳动成果，特别有成就感。',
+        duration: '建议安排半天（3-4小时），可以选中餐、西餐、烘焙、日料等不同类型。',
+        tips: ['提前了解课程内容和难度', '可以选寿星喜欢的菜系', '穿着不怕弄脏的衣服']
+      },
+      'midhigh-hotspring': {
+        icon: '♨️',
+        name: '温泉度假村一日游',
+        price: '¥499-999/人',
+        tags: ['放松享受', '1天', '适合2-4人'],
+        reason: '生日就该好好犒劳自己！去温泉度假村泡个汤，各种功能池挨个泡，再吃一顿丰盛的自助晚餐，烦恼全消。度过慵懒又惬意的一天。',
+        duration: '建议安排1天时间，上午出发，泡温泉+吃午饭+休息+下午茶，傍晚返回。',
+        tips: ['提前预订门票和房间', '带好泳衣和换洗衣物', '泡温泉注意补充水分']
+      },
+      'high-travel': {
+        icon: '✈️',
+        name: '周末城市旅行',
+        price: '¥1500-3000/人',
+        tags: ['冒险探索', '2天1夜', '适合2人'],
+        reason: '来一场说走就走的旅行！去周边城市玩两天，探索新的地方，吃当地美食，住好看的酒店。生日就是要创造不一样的回忆，旅行是最好的礼物。',
+        duration: '建议安排2天1夜，周五晚上出发，周日下午返回，不耽误工作日。',
+        tips: ['提前订好酒店和车票', '做一份简单的行程攻略', '可以准备一些小惊喜环节']
+      },
+      'high-yacht': {
+        icon: '⛵',
+        name: '游艇出海派对',
+        price: '¥2000-5000/人',
+        tags: ['高端奢华', '半天', '适合6-12人'],
+        reason: '超有排面的生日派对！租一艘游艇出海，吹着海风，看着海景，和朋友们一起庆祝生日。拍照超级出片，绝对是朋友圈最酷的生日。',
+        duration: '建议安排半天（4-5小时），下午出发，可以看日落，晚上还能看夜景。',
+        tips: ['提前1-2周预订', '确认船只大小和设施', '可以准备一些装饰和食物']
+      },
+      'high-glamping': {
+        icon: '🏕️',
+        name: '精致露营生日会',
+        price: '¥1200-2800/人',
+        tags: ['浪漫特别', '1-2天', '适合4-10人'],
+        reason: '在星空下过生日也太浪漫了吧！精致露营什么都准备好了，直接拎包入住。白天一起玩游戏，晚上围着篝火聊天看星星，绝对是最特别的生日回忆。',
+        duration: '建议安排1-2天，下午入住，晚上篝火晚会，第二天早餐后返回。',
+        tips: ['提前预订营位和帐篷', '查看天气，避开雨天', '可以带些零食和桌游']
+      }
+    };
+
+    const routeBudgetMap = {
+      'low': ['low-picnic', 'low-karaoke', 'low-boardgame'],
+      'mid': ['mid-spa', 'mid-escape', 'mid-workshop'],
+      'high': ['midhigh-photoshoot', 'midhigh-cooking', 'midhigh-hotspring'],
+      'luxury': ['high-travel', 'high-yacht', 'high-glamping']
+    };
+
+    function renderActivityResult() {
+      let activityIds;
+      let sourceData;
+      
+      if (aiActivityIds.length > 0) {
+        activityIds = aiActivityIds;
+        sourceData = aiActivityData;
+      } else {
+        activityIds = routeBudgetMap[selectedRouteBudget] || routeBudgetMap['mid'];
+        sourceData = activityData;
+      }
+      
+      const grid = document.getElementById('activitiesGrid');
+      
+      grid.innerHTML = activityIds.map(id => {
+        const activity = sourceData[id];
+        if (!activity) return '';
+        const tagsHtml = activity.tags.map(tag => `<span class="gift-tag">${tag}</span>`).join('');
+        return `
+          <div class="gift-card" onclick="showActivityDetail('${id}')">
+            <div class="gift-image">${activity.icon}</div>
+            <div class="gift-info">
+              <div class="gift-name">${activity.name}</div>
+              <div class="gift-reason">${activity.reason.substring(0, 50)}...</div>
+              <div class="gift-tags">
+                ${tagsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showActivityDetail(type) {
+      let activity = aiActivityData[type];
+      if (!activity) {
+        activity = activityData[type];
+      }
+      if (!activity) return;
+      
+      document.getElementById('activityDetailIcon').textContent = activity.icon;
+      document.getElementById('activityDetailName').textContent = activity.name;
+      document.getElementById('activityDetailPrice').textContent = activity.price;
+      
+      const tagsHtml = activity.tags.map(tag => `<span class="detail-tag">${tag}</span>`).join('');
+      document.getElementById('activityDetailTags').innerHTML = tagsHtml;
+      
+      document.getElementById('activityDetailReason').textContent = activity.reason;
+      document.getElementById('activityDetailDuration').textContent = activity.duration;
+      
+      const tipsContainer = document.getElementById('activityDetailTips');
+      tipsContainer.innerHTML = activity.tips.map(tip => `<p>• ${tip}</p>`).join('');
+      
+      showPage('activityDetailPage');
+    }
+
+    let selectedMemoryStyle = '';
+
+    function selectMemoryStyle(style) {
+      selectedMemoryStyle = style;
+      document.querySelectorAll('.style-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+    }
+
+    function handlePhotoUpload() {
+      alert('照片上传功能已触发');
+    }
+
+    function removePhoto(element) {
+      element.parentElement.remove();
+    }
+
+    function polishBlessing() {
+      const input = document.getElementById('blessingInput');
+      if (input.value.trim()) {
+        input.value = '✨ ' + input.value + ' 🎂\n\n愿这份祝福能带给你满满的快乐和温暖！';
+      } else {
+        alert('请先输入祝福语');
+      }
+    }
+
+    let currentStory = {};
+    let memoryItems = [];
+    let currentPhotoIcon = '📸';
+
+    function submitStoryInfo() {
+      const protagonist = document.getElementById('storyProtagonist').value.trim();
+      const name = document.getElementById('storyName').value.trim();
+      const date = document.getElementById('storyDate').value;
+      const location = document.getElementById('storyLocation').value.trim();
+
+      if (!protagonist) {
+        alert('请输入生日主角');
+        return;
+      }
+      if (!name) {
+        alert('请输入生日名称');
+        return;
+      }
+      if (!date) {
+        alert('请选择日期');
+        return;
+      }
+
+      currentStory = {
+        protagonist,
+        name,
+        date,
+        location
+      };
+      memoryItems = [];
+
+      showPage('memoryAddPage');
+      updateMemoriesList();
+    }
+
+    function handleMemoryPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            currentPhotoIcon = '📷';
+            const uploadBox = document.getElementById('photoUploadBox');
+            uploadBox.classList.add('has-photo');
+            uploadBox.innerHTML = `
+              <div class="uploaded-photo">
+                <img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+                <div class="photo-remove" onclick="clearMemoryPhoto(event)">×</div>
+              </div>
+            `;
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function clearMemoryPhoto(event) {
+      event.stopPropagation();
+      currentPhotoIcon = '📸';
+      const uploadBox = document.getElementById('photoUploadBox');
+      uploadBox.classList.remove('has-photo');
+      uploadBox.innerHTML = `
+        <input type="file" id="memoryPhotoInput" accept="image/*" style="display: none;" onchange="handleMemoryPhotoUpload(event)">
+        <div class="photo-upload-icon">📸</div>
+        <div class="photo-upload-text">上传照片</div>
+        <div class="photo-upload-hint">点击选择一张照片</div>
+      `;
+      document.getElementById('memoryText').value = '';
+    }
+
+    function saveMemoryItem() {
+      const text = document.getElementById('memoryText').value.trim();
+      
+      if (!text) {
+        alert('请写下这张照片的故事');
+        return;
+      }
+
+      const item = {
+        id: Date.now(),
+        icon: currentPhotoIcon,
+        text: text,
+        photoUrl: document.querySelector('.uploaded-photo img')?.src || ''
+      };
+
+      memoryItems.push(item);
+      updateMemoriesList();
+
+      const uploadBox = document.getElementById('photoUploadBox');
+      uploadBox.classList.remove('has-photo');
+      uploadBox.innerHTML = `
+        <input type="file" id="memoryPhotoInput" accept="image/*" style="display: none;" onchange="handleMemoryPhotoUpload(event)">
+        <div class="photo-upload-icon">📸</div>
+        <div class="photo-upload-text">上传照片</div>
+        <div class="photo-upload-hint">点击选择一张照片</div>
+      `;
+      document.getElementById('memoryText').value = '';
+      currentPhotoIcon = '📸';
+
+      document.getElementById('btnGenerateWall').disabled = false;
+    }
+
+    function updateMemoriesList() {
+      const list = document.getElementById('memoriesList');
+      if (memoryItems.length === 0) {
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = memoryItems.map((item, index) => {
+        const hasPhoto = item.photoUrl && item.photoUrl.length > 0;
+        const photoContent = hasPhoto 
+          ? `<img src="${item.photoUrl}" style="width:100%;height:100%;object-fit:cover;">`
+          : item.icon;
+        return `
+        <div class="memory-item-card">
+          <div class="memory-item-number">${index + 1}</div>
+          <div class="memory-item-photo">${photoContent}</div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">${item.text}</div>
+            <div class="memory-item-actions">
+              <button class="memory-item-edit" onclick="editMemoryItem(${item.id})">编辑</button>
+              <button class="memory-item-delete" onclick="deleteMemoryItem(${item.id})">删除</button>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function editMemoryItem(id) {
+      const item = memoryItems.find(i => i.id === id);
+      if (item) {
+        alert('编辑功能开发中，当前只能删除后重新添加');
+      }
+    }
+
+    function deleteMemoryItem(id) {
+      memoryItems = memoryItems.filter(i => i.id !== id);
+      updateMemoriesList();
+      
+      if (memoryItems.length === 0) {
+        document.getElementById('btnGenerateWall').disabled = true;
+      }
+    }
+
+    let selectedStyle = 'felt';
+
+    function showStylePage() {
+      showPage('memoryStylePage');
+    }
+
+    function selectStyle(style) {
+      selectedStyle = style;
+      const cards = document.querySelectorAll('.style-card');
+      cards.forEach(card => card.classList.remove('selected'));
+      const selectedCard = document.querySelector(`.style-card[data-style="${style}"]`);
+      if (selectedCard) {
+        selectedCard.classList.add('selected');
+      }
+    }
+
+    function generateMemoryWall() {
+      showPage('memoryWallLoadingPage');
+
+      setTimeout(() => {
+        document.getElementById('wallStep2').classList.add('active');
+      }, 1000);
+
+      setTimeout(() => {
+        document.getElementById('wallStep3').classList.add('active');
+      }, 2000);
+
+      setTimeout(() => {
+        renderWall();
+        showPage('wallPage');
+      }, 3000);
+    }
+
+    function renderWall() {
+      const wall = document.getElementById('feltWall');
+      const pinColors = ['red', 'blue', 'yellow', 'green', 'pink'];
+      const icons = ['🎂', '📸', '🌃', '🍰', '🎁', '🎉', '🎈', '✨'];
+
+      let html = `
+        <div class="wall-note" style="top: 30px; left: 40px;">
+          <div class="wall-note-title">🎂 ${currentStory.name || '生日故事'}</div>
+          <div class="wall-note-date">${currentStory.date || '2026'} · ${currentStory.location || '未知地点'}</div>
+        </div>
+      `;
+
+      const centerX = 450;
+      const centerY = 350;
+      const itemWidth = 220;
+      const itemHeight = 190;
+      const spacing = 20;
+
+      const patterns = [
+        { offsetX: 0, offsetY: 0 },
+        { offsetX: -1, offsetY: 0 },
+        { offsetX: 1, offsetY: 0 },
+        { offsetX: 0, offsetY: -1 },
+        { offsetX: 0, offsetY: 1 },
+        { offsetX: -1, offsetY: -1 },
+        { offsetX: 1, offsetY: -1 },
+        { offsetX: -1, offsetY: 1 },
+        { offsetX: 1, offsetY: 1 },
+        { offsetX: -2, offsetY: 0 },
+        { offsetX: 2, offsetY: 0 },
+        { offsetX: 0, offsetY: -2 },
+        { offsetX: 0, offsetY: 2 },
+        { offsetX: -2, offsetY: -1 },
+        { offsetX: 2, offsetY: -1 },
+        { offsetX: -2, offsetY: 1 },
+        { offsetX: 2, offsetY: 1 }
+      ];
+
+      memoryItems.forEach((item, index) => {
+        const pattern = patterns[index % patterns.length];
+        const pinColor = pinColors[index % pinColors.length];
+        const hasPhoto = item.photoUrl && item.photoUrl.length > 0;
+        const defaultIcon = icons[index % icons.length];
+        
+        const left = centerX + pattern.offsetX * (itemWidth + spacing) - itemWidth / 2;
+        const top = centerY + pattern.offsetY * (itemHeight + spacing) - itemHeight / 2;
+        const rotate = (Math.random() * 8 - 4).toFixed(1);
+        
+        const photoContent = hasPhoto 
+          ? `<img src="${item.photoUrl}" style="width:100%;height:100%;object-fit:cover;">`
+          : defaultIcon;
+        
+        html += `
+          <div class="wall-item" style="top: ${top}px; left: ${left}px; transform: rotate(${rotate}deg);">
+            <div class="wall-pin ${pinColor}"></div>
+            <div class="wall-item-photo">${photoContent}</div>
+            <div class="wall-item-text">${item.text}</div>
+          </div>
+        `;
+      });
+
+      html += `<div class="wall-decor" style="top: ${500 + memoryItems.length * 20}px; left: 50%; transform: translateX(-50%);">✨</div>`;
+      wall.innerHTML = html;
+    }
+
+    renderCalendar();
+    showPage('homePage');
+  </script>
+
+  <div id="memoryPage" class="page memory-page">
+    <a href="#" class="back-link" onclick="showPage('homePage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回生日日历</span>
+    </a>
+
+    <div class="memory-header">
+      <h1 class="memory-title">时光留影</h1>
+      <p class="memory-subtitle">记录每一个认真过的生日</p>
+    </div>
+
+    <div class="memory-actions">
+      <button class="btn-create-story" onclick="showPage('storyPage')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        ＋创建新的生日回忆
+      </button>
+    </div>
+
+    <div class="memory-waterfall" id="memoryWaterfall">
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🎂</div>
+        <div class="memory-info">
+          <div class="memory-name">小王22岁生日</div>
+          <div class="memory-date">2026.05.20</div>
+        </div>
+      </div>
+
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🎉</div>
+        <div class="memory-info">
+          <div class="memory-name">阿杰的生日</div>
+          <div class="memory-date">2026.03.15</div>
+        </div>
+      </div>
+
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🎁</div>
+        <div class="memory-info">
+          <div class="memory-name">小雨18岁生日</div>
+          <div class="memory-date">2026.01.28</div>
+        </div>
+      </div>
+
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🍰</div>
+        <div class="memory-info">
+          <div class="memory-name">小美的生日派对</div>
+          <div class="memory-date">2025.12.10</div>
+        </div>
+      </div>
+
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🎊</div>
+        <div class="memory-info">
+          <div class="memory-name">小李的惊喜生日</div>
+          <div class="memory-date">2025.11.05</div>
+        </div>
+      </div>
+
+      <div class="memory-card" onclick="showPage('wallPage')">
+        <div class="memory-thumbnail">🎈</div>
+        <div class="memory-info">
+          <div class="memory-name">小陈的海边生日</div>
+          <div class="memory-date">2025.09.20</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="storyPage" class="page story-page">
+    <a href="#" class="back-link" onclick="showPage('memoryPage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回</span>
+    </a>
+
+    <div class="story-header">
+      <h1 class="story-title">创建生日故事</h1>
+      <p class="story-subtitle">填写基础信息，开始记录美好的回忆</p>
+    </div>
+
+    <div class="story-form">
+      <div class="story-section">
+        <h2 class="story-section-title">
+          <span class="story-section-icon">👤</span>
+          基础信息
+        </h2>
+
+        <div class="story-input-group">
+          <label class="story-label">生日主角</label>
+          <input type="text" class="story-input" id="storyProtagonist" placeholder="输入寿星的名字">
+        </div>
+
+        <div class="story-input-group">
+          <label class="story-label">生日名称</label>
+          <input type="text" class="story-input" id="storyName" placeholder="例如：小王22岁生日">
+        </div>
+
+        <div class="story-input-group">
+          <label class="story-label">日期</label>
+          <input type="date" class="story-input" id="storyDate">
+        </div>
+
+        <div class="story-input-group">
+          <label class="story-label">地点</label>
+          <input type="text" class="story-input" id="storyLocation" placeholder="例如：上海·外滩">
+        </div>
+      </div>
+    </div>
+
+    <div class="story-footer">
+      <button class="btn-story-next" onclick="submitStoryInfo()">下一步</button>
+    </div>
+  </div>
+
+  <div id="memoryAddPage" class="page memory-add-page">
+    <a href="#" class="back-link" onclick="showPage('storyPage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回</span>
+    </a>
+
+    <div class="memory-add-header">
+      <h1 class="memory-add-title">添加回忆片段</h1>
+      <p class="memory-add-subtitle">每张照片配上一句话，组成你的故事</p>
+    </div>
+
+    <div class="memory-add-main">
+      <div class="memory-add-section">
+        <h2 class="memory-add-section-title">
+          <span class="memory-add-section-icon">📷</span>
+          添加回忆
+        </h2>
+
+        <div class="photo-upload-box" id="photoUploadBox" onclick="document.getElementById('memoryPhotoInput').click()">
+          <input type="file" id="memoryPhotoInput" accept="image/*" style="display: none;" onchange="handleMemoryPhotoUpload(event)">
+          <div class="photo-upload-icon">📸</div>
+          <div class="photo-upload-text">上传照片</div>
+          <div class="photo-upload-hint">点击选择一张照片</div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <textarea class="memory-textarea" id="memoryText" placeholder="写下这张照片的故事...&#10;例如：吹蜡烛的时候许愿许了好久"></textarea>
+        </div>
+
+        <button class="btn-save-memory" onclick="saveMemoryItem()" style="margin-top: 20px;">保存片段</button>
+      </div>
+
+      <div class="memories-list" id="memoriesList">
+      </div>
+    </div>
+
+    <div class="memory-add-footer">
+      <button class="btn-generate-wall" id="btnGenerateWall" onclick="showStylePage()" disabled>AI生成纪念墙</button>
+    </div>
+  </div>
+
+  <div id="memoryStylePage" class="page memory-style-page">
+    <a href="#" class="back-link" onclick="showPage('memoryAddPage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回</span>
+    </a>
+
+    <div class="memory-style-header">
+      <h1 class="memory-style-title">选择纪念墙风格</h1>
+      <p class="memory-style-subtitle">选一个你喜欢的风格，AI为你生成</p>
+    </div>
+
+    <div class="style-grid" id="styleGrid">
+      <div class="style-card selected" data-style="felt" onclick="selectStyle('felt')">
+        <div class="style-preview">🧶</div>
+        <div class="style-name">毛毡照片墙</div>
+        <div class="style-desc">温暖手工感，像把回忆钉在毛毡板上</div>
+      </div>
+      <div class="style-card" data-style="album" onclick="selectStyle('album')">
+        <div class="style-preview">📔</div>
+        <div class="style-name">复古相册</div>
+        <div class="style-desc">怀旧胶片感，像翻开旧相册</div>
+      </div>
+      <div class="style-card" data-style="polaroid" onclick="selectStyle('polaroid')">
+        <div class="style-preview">📷</div>
+        <div class="style-name">拍立得风格</div>
+        <div class="style-desc">拍立得质感，每张照片都有白边</div>
+      </div>
+      <div class="style-card" data-style="watercolor" onclick="selectStyle('watercolor')">
+        <div class="style-preview">🎨</div>
+        <div class="style-name">水彩手绘</div>
+        <div class="style-desc">水彩画风格，文艺又浪漫</div>
+      </div>
+      <div class="style-card" data-style="collage" onclick="selectStyle('collage')">
+        <div class="style-preview">✂️</div>
+        <div class="style-name">拼贴艺术</div>
+        <div class="style-desc">杂志拼贴感，活泼有创意</div>
+      </div>
+      <div class="style-card style-card-locked">
+        <div class="style-preview">🔒</div>
+        <div class="style-name">更多风格</div>
+        <div class="style-desc">即将上线，敬请期待</div>
+      </div>
+    </div>
+
+    <div class="style-footer">
+      <button class="btn-generate-wall" onclick="generateMemoryWall()">开始生成</button>
+    </div>
+  </div>
+
+  <div id="memoryWallLoadingPage" class="page loading-page">
+    <div class="loading-avatar">🧵</div>
+    <h1 class="loading-title">正在制作纪念墙...</h1>
+    <p class="loading-subtitle">AI正在为你拼接美好的回忆</p>
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="loading-step active">
+        <span class="step-dot"></span>
+        <span>整理回忆片段</span>
+      </div>
+      <div class="loading-step" id="wallStep2">
+        <span class="step-dot"></span>
+        <span>设计毛毡照片墙</span>
+      </div>
+      <div class="loading-step" id="wallStep3">
+        <span class="step-dot"></span>
+        <span>生成纪念墙</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="wallPage" class="page wall-page">
+    <a href="#" class="back-link" onclick="showPage('memoryPage'); return false;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>返回</span>
+    </a>
+
+    <div class="wall-header">
+      <h1 class="wall-title">时光留影墙</h1>
+      <p class="wall-subtitle">小王22岁生日 · 2026.05.20 · 上海</p>
+    </div>
+
+    <div class="felt-wall" id="feltWall">
+      <div class="wall-note" style="top: 30px; left: 40px;">
+        <div class="wall-note-title">🎂 小王22岁生日</div>
+        <div class="wall-note-date">2026.05.20 · 上海</div>
+      </div>
+
+      <div class="wall-item" style="top: 100px; left: 80px; transform: rotate(-3deg);">
+        <div class="wall-pin red"></div>
+        <div class="wall-item-photo">🎂</div>
+        <div class="wall-item-text">吹蜡烛的时候许愿许了好久</div>
+      </div>
+
+      <div class="wall-item" style="top: 100px; right: 80px; transform: rotate(2deg);">
+        <div class="wall-pin blue"></div>
+        <div class="wall-item-photo">📸</div>
+        <div class="wall-item-text">大家偷偷准备了惊喜</div>
+      </div>
+
+      <div class="wall-item" style="top: 220px; left: 40px; transform: rotate(-1deg);">
+        <div class="wall-pin yellow"></div>
+        <div class="wall-item-photo">🌃</div>
+        <div class="wall-item-text">凌晨一点还不想回家</div>
+      </div>
+
+      <div class="wall-item" style="top: 220px; right: 40px; transform: rotate(4deg);">
+        <div class="wall-pin green"></div>
+        <div class="wall-item-photo">🍰</div>
+        <div class="wall-item-text">蛋糕好吃到流泪</div>
+      </div>
+
+      <div class="wall-item" style="top: 340px; left: 120px; transform: rotate(-2deg);">
+        <div class="wall-pin pink"></div>
+        <div class="wall-item-photo">🎁</div>
+        <div class="wall-item-text">收到了最喜欢的礼物</div>
+      </div>
+
+      <div class="wall-item" style="top: 340px; right: 120px; transform: rotate(3deg);">
+        <div class="wall-pin red"></div>
+        <div class="wall-item-photo">🎉</div>
+        <div class="wall-item-text">这是最开心的一天</div>
+      </div>
+
+      <div class="wall-decor" style="top: 480px; left: 50%; transform: translateX(-50%);">✨</div>
+    </div>
+
+    <div class="wall-actions">
+      <button class="btn-wall-back" onclick="showPage('memoryPage')">返回时光留影</button>
+    </div>
+  </div>
+
+</body>
+
+  <!-- 添加生日弹窗 -->
+  <div class="modal-overlay" id="addBirthdayModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">添加生日</div>
+        <button class="modal-close" onclick="closeAddBirthdayModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-input-group">
+          <label class="modal-label">头像照片</label>
+          <div class="birthday-avatar-upload" id="birthdayAvatarUpload" onclick="document.getElementById('birthdayAvatarInput').click()">
+            <div class="avatar-upload-preview" id="avatarUploadPreview">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>点击上传照片</span>
+            </div>
+            <input type="file" id="birthdayAvatarInput" accept="image/*" style="display: none;" onchange="handleBirthdayAvatarUpload(event)">
+          </div>
+        </div>
+        <div class="modal-input-group">
+          <label class="modal-label">姓名</label>
+          <input type="text" class="modal-input" id="birthdayName" placeholder="输入姓名">
+        </div>
+        <div class="modal-input-group">
+          <label class="modal-label">生日日期</label>
+          <input type="date" class="modal-input" id="birthdayDate">
+        </div>
+        <button class="modal-btn modal-btn-primary" onclick="submitBirthday()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 生日详情弹窗 -->
+  <div class="modal-overlay" id="birthdayDetailModal">
+    <div class="modal-content birthday-detail-modal">
+      <div class="modal-header">
+        <div class="modal-title">🎂 生日信息</div>
+        <button class="modal-close" onclick="closeBirthdayDetailModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="birthday-detail-content" id="birthdayDetailContent">
+        <!-- 动态填充 -->
+      </div>
+      <div class="birthday-detail-actions">
+        <button class="modal-btn modal-btn-outline" onclick="goToGiftPage()">为他选礼物</button>
+        <button class="modal-btn modal-btn-outline" onclick="goToMemoryPage()">制作纪念册</button>
+      </div>
+    </div>
+  </div>
+
+</html>

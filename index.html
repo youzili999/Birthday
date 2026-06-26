@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>诞生日 - 在诞生日拥抱幸福</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'ZCOOL KuaiLe', 'Patrick Hand', cursive;
+    }
+
+    :root {
+      --primary: #FF6B6B;
+      --primary-light: #FFE4E1;
+      --accent: #FFF8DC;
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --text: #3D3D3D;
+      --text-light: #8A8A8A;
+      --border: #6B6B6B;
+      --shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    body {
+      background-color: #FAF7F2;
+      background-image: 
+        radial-gradient(#E8E4DF 1px, transparent 1px),
+        radial-gradient(#E8E4DF 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      min-height: 100vh;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding-top: 60px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .logo-icon {
+      width: 52px;
+      height: 52px;
+      background: #FFE4E1;
+      border-radius: 18px;
+      border: 3px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.15);
+    }
+
+    .logo-text {
+      font-size: 34px;
+      font-weight: 600;
+      color: #6B6B6B;
+      letter-spacing: 3px;
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: 100px 20px 40px;
+    }
+
+    .hero-title {
+      font-size: 50px;
+      font-weight: 500;
+      color: #3D3D3D;
+      margin-bottom: 16px;
+      animation: slideDown 0.6s ease-out;
+      letter-spacing: 4px;
+    }
+
+    .hero-subtitle {
+      font-size: 22px;
+      color: #8A8A8A;
+      margin-bottom: 40px;
+      animation: slideDown 0.6s ease-out 0.1s both;
+      font-weight: 400;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 500;
+      border: 3px solid #6B6B6B;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'ZCOOL KuaiLe', cursive;
+      box-shadow: 4px 4px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .btn-primary {
+      background: #FFE4E1;
+      color: #6B6B6B;
+    }
+
+    .btn-secondary {
+      background: #FFF;
+      color: #6B6B6B;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #6B6B6B;
+      border: 3px solid #6B6B6B;
+    }
+
+    .btn-outline:hover {
+      background: #FFF8DC;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .card {
+      background: #FFF;
+      border-radius: 24px;
+      padding: 32px;
+      border: 3px solid #6B6B6B;
+      box-shadow: 6px 6px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .card-title {
+      font-size: 28px;
+      font-weight: 500;
+      color: #3D3D3D;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 16px;
+      color: #8A8A8A;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 500;
+      color: #3D3D3D;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #6B6B6B;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.2s ease;
+      outline: none;
+      background: #FAF7F2;
+      color: #3D3D3D;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .form-input:focus {
+      border-color: #FF6B6B;
+      background: #FFF;
+    }
+
+    .form-input::placeholder {
+      color: #8A8A8A;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group .form-input {
+      padding-right: 100px;
+    }
+
+    .input-group .btn-send-code {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 8px 16px;
+      background: #FFE4E1;
+      color: #6B6B6B;
+      border: 2px solid #6B6B6B;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'ZCOOL KuaiLe', cursive;
+    }
+
+    .input-group .btn-send-code:hover:not(:disabled) {
+      transform: translateY(-50%) translate(1px, 1px);
+    }
+
+    .input-group .btn-send-code:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .avatar-upload {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-preview {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #FFE4E1;
+      border: 3px solid #6B6B6B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 3px 3px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .avatar-preview:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(107, 107, 107, 0.1);
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-upload input {
+      display: none;
+    }
+
+    .avatar-text {
+      font-size: 15px;
+      color: #8A8A8A;
+    }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      border: 2px solid #6B6B6B;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+      font-weight: 500;
+      color: #6B6B6B;
+      background: #FFF;
+    }
+
+    .radio-label:hover {
+      background: #FFF8DC;
+      transform: translate(1px, 1px);
+    }
+
+    .radio-label.selected {
+      border-color: #FF6B6B;
+      background: #FFE4E1;
+      color: #6B6B6B;
+    }
+
+    .radio-label input {
+      display: none;
+    }
+
+    .link-text {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 15px;
+      color: #8A8A8A;
+    }
+
+    .link-text a {
+      color: #FF6B6B;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .link-text a:hover {
+      text-decoration: underline;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #9A9A9A;
+      text-decoration: none;
+      margin-bottom: 24px;
+      transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+      color: #B8A9C9;
+    }
+
+    .social-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .social-divider::before,
+    .social-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #E8E4E1;
+    }
+
+    .social-divider span {
+      font-size: 12px;
+      color: #B0B0B0;
+    }
+
+    .social-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #E8E4E1;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #8A8A8A;
+    }
+
+    .social-btn:hover {
+      border-color: #D4D0CD;
+      background: #FAF8F5;
+    }
+
+    .social-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .floating-decoration {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .decoration-1 {
+      width: 200px;
+      height: 200px;
+      background: #D4A5A5;
+      top: 10%;
+      left: -100px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .decoration-2 {
+      width: 150px;
+      height: 150px;
+      background: #C9B1BD;
+      bottom: 20%;
+      right: -75px;
+      animation: float 6s ease-in-out infinite 2s;
+    }
+
+    .decoration-3 {
+      width: 100px;
+      height: 100px;
+      background: #B8A9C9;
+      top: 50%;
+      right: 20%;
+      animation: float 4s ease-in-out infinite 1s;
+    }
+
+    .hero-decoration {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .hero-decoration img {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    .success-message {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #9DB4A0;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 15px rgba(157, 180, 160, 0.3);
+      display: none;
+      z-index: 1000;
+    }
+
+    .success-message.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-decoration decoration-1"></div>
+  <div class="floating-decoration decoration-2"></div>
+  <div class="floating-decoration decoration-3"></div>
+
+  <div class="success-message" id="successMessage">操作成功！</div>
+
+  <div id="homePage" class="page active">
+    <div class="container">
+      <div class="hero-section">
+        <div class="logo">
+          <div class="logo-icon">🎂</div>
+          <span class="logo-text">诞生日</span>
+        </div>
+
+        <h1 class="hero-title">诞生日</h1>
+        <p class="hero-subtitle">在诞生日拥抱幸福</p>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="showPage('loginPage')">
+            <span>登录</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+          <button class="btn btn-secondary" onclick="showPage('registerPage')">
+            <span>注册</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loginPage" class="page">
+    <div class="container">
+      <a href="#" class="back-btn" onclick="showPage('homePage'); return false;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>返回首页</span>
+      </a>
+
+      <div class="card">
+        <h2 class="card-title">欢迎回来</h2>
+        <p class="card-subtitle">登录你的账户，继续规划生日</p>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">手机号/邮箱</label>
+            <div class="input-group">
+              <input type="text" class="form-input" id="loginPhoneEmail" placeholder="请输入手机号或邮箱" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">验证码</label>
+            <div class="input-group">
+              <input type="text" class="form-input" id="loginCode" placeholder="请输入验证码" required>
+              <button type="button" class="btn-send-code" id="sendCodeBtn" onclick="sendCode()">
+                获取验证码
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" style="margin-top: 8px;">
+            登录
+          </button>
+        </form>
+
+        <p class="link-text">
+          还没有账户？
+          <a href="#" onclick="showPage('registerPage'); return false;">立即注册</a>
+        </p>
+
+        <div class="social-divider">
+          <span>或</span>
+        </div>
+
+        <div class="social-buttons">
+          <button class="social-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+          <button class="social-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="registerPage" class="page">
+    <div class="container">
+      <a href="#" class="back-btn" onclick="showPage('homePage'); return false;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>返回首页</span>
+      </a>
+
+      <div class="card">
+        <h2 class="card-title">创建新账号</h2>
+        <p class="card-subtitle">设置你的个人信息，开始规划生日</p>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label class="form-label">昵称</label>
+            <input type="text" class="form-input" id="registerNickname" placeholder="请输入你的昵称" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">头像</label>
+            <div class="avatar-upload">
+              <label class="avatar-preview" for="avatarInput">
+                <span>🎭</span>
+                <img id="avatarPreviewImg" src="" alt="" style="display: none;">
+              </label>
+              <input type="file" id="avatarInput" accept="image/*" onchange="previewAvatar(event)">
+              <span class="avatar-text">点击上传头像</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">你的生日</label>
+            <input type="date" class="form-input" id="registerBirthday" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">使用目的</label>
+            <div class="radio-group">
+              <label class="radio-label" id="purposeFriend">
+                <input type="radio" name="purpose" value="friend" checked>
+                <span>👥</span>
+                <span>帮朋友过生日</span>
+              </label>
+              <label class="radio-label" id="purposeSelf">
+                <input type="radio" name="purpose" value="self">
+                <span>🎂</span>
+                <span>记录自己生日</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" style="margin-top: 16px;">
+            注册
+          </button>
+        </form>
+
+        <p class="link-text">
+          已有账户？
+          <a href="#" onclick="showPage('loginPage'); return false;">立即登录</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showPage(pageId) {
+      const pages = document.querySelectorAll('.page');
+      pages.forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.body.scrollTop = 0;
+    }
+
+    function sendCode() {
+      const phoneEmail = document.getElementById('loginPhoneEmail').value;
+      if (!phoneEmail) {
+        alert('请先输入手机号或邮箱');
+        return;
+      }
+
+      const sendBtn = document.getElementById('sendCodeBtn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '发送中...';
+
+      setTimeout(() => {
+        let countdown = 60;
+        sendBtn.textContent = `${countdown}s`;
+        const timer = setInterval(() => {
+          countdown--;
+          if (countdown <= 0) {
+            clearInterval(timer);
+            sendBtn.disabled = false;
+            sendBtn.textContent = '获取验证码';
+          } else {
+            sendBtn.textContent = `${countdown}s`;
+          }
+        }, 1000);
+      }, 1000);
+
+      showSuccess('验证码已发送！');
+    }
+
+    function previewAvatar(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById('avatarPreviewImg');
+          img.src = e.target.result;
+          img.style.display = 'block';
+          document.querySelector('.avatar-preview span').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    document.querySelectorAll('.radio-label').forEach(label => {
+      label.addEventListener('click', function() {
+        document.querySelectorAll('.radio-label').forEach(l => l.classList.remove('selected'));
+        this.classList.add('selected');
+      });
+    });
+
+    document.getElementById('purposeFriend').classList.add('selected');
+
+    document.getElementById('purposeFriend').addEventListener('click', function() {
+      document.getElementById('purposeSelf').classList.remove('selected');
+    });
+
+    document.getElementById('purposeSelf').addEventListener('click', function() {
+      document.getElementById('purposeFriend').classList.remove('selected');
+    });
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const phoneEmail = document.getElementById('loginPhoneEmail').value;
+      const code = document.getElementById('loginCode').value;
+      
+      if (!phoneEmail || !code) {
+        alert('请填写完整信息');
+        return;
+      }
+
+      showSuccess('登录成功！');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1500);
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const nickname = document.getElementById('registerNickname').value;
+      const birthday = document.getElementById('registerBirthday').value;
+      
+      if (!nickname || !birthday) {
+        alert('请填写完整信息');
+        return;
+      }
+
+      showSuccess('注册成功！');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1500);
+    }
+
+    function showSuccess(message) {
+      const successMsg = document.getElementById('successMessage');
+      successMsg.textContent = message;
+      successMsg.classList.add('show');
+      setTimeout(() => {
+        successMsg.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html
